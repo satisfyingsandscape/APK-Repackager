@@ -19,7 +19,7 @@ data class ApkMetadata(
 )
 
 object ApkInspector {
-    const val MAX_APK_BYTES = 300L * 1024L * 1024L
+    const val MAX_APK_BYTES = 1L * 1024L * 1024L * 1024L
     private const val MAX_ZIP_ENTRIES = 100_000
     private const val MAX_UNCOMPRESSED_BYTES = 1_500L * 1024L * 1024L
 
@@ -39,7 +39,7 @@ object ApkInspector {
                         val count = input.read(buffer)
                         if (count < 0) break
                         copied += count
-                        require(copied <= MAX_APK_BYTES) { "APK is larger than the current 300 MB limit." }
+                        require(copied <= MAX_APK_BYTES) { "APK is larger than the current 1 GB limit." }
                         output.write(buffer, 0, count)
                     }
                 }

@@ -1,10 +1,10 @@
 # Product specification
 
-## Current experimental MVP (0.2.0)
+## Current experimental MVP (0.2.1)
 
 - Native Android app in Kotlin/Jetpack Compose.
 - Storage Access Framework picker for one APK.
-- Local package metadata inspection and input/ZIP expansion limits.
+- Local package metadata inspection, a 1 GB input limit and a 1.5 GB ZIP expansion limit.
 - Editable display name and distinct package ID.
 - Apktool decode/edit/rebuild pipeline.
 - Manifest package ID and application label changes; selected package-prefixed authorities/permissions/task affinity are updated.

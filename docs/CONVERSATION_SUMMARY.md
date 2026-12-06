@@ -15,16 +15,16 @@ Create an Android app that accepts an APK, asks for a new displayed name, and au
 9. Eventually support APK, APKS, XAPK and split APK packages.
 10. Retain signing-key continuity for updates to repackaged variants.
 
-## Current implementation state (experimental 0.2.0)
+## Current implementation state (experimental 0.2.1)
 - Android Compose interface with local APK picker and metadata inspection.
-- One-APK import with file-size and ZIP expansion limits.
+- One-APK import with a 1 GB file-size limit and a 1.5 GB ZIP expansion limit. APK contents stay on-device and are never uploaded; the input cap is a local safety bound.
 - Apktool decode/rebuild pipeline wired into the app.
 - Manifest package ID and launcher label rewrite, plus selected package-prefixed attributes.
 - Persistent RSA signing key created in Android Keystore.
 - apksig v1/v2/v3 signing and output signature verification.
 - Output package ID is checked before SAF export.
 - Original APK remains unchanged.
-- The implementation still needs a successful CI build and real-device runtime tests. It is not a stable universal APK cloner.
+- The 0.2.0 baseline passed CI compilation and release publication. The 0.2.1 size-limit change requires its own CI build; real-device runtime tests are still pending. It is not a stable universal APK cloner.
 
 ## Current limitations
 - No APKS/XAPK/APKM or split APK support.

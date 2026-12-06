@@ -1,8 +1,8 @@
 # Known issues
 
-## Experimental 0.2.0
+## Experimental 0.2.1
 - Single APK only; APKS, XAPK, APKM and split sets are not implemented.
-- Maximum input size is 300 MB and ZIP-expanded content is capped at 1.5 GB.
+- Maximum input size is 1 GB and ZIP-expanded content is capped at 1.5 GB. These are local safety limits; APKs are not uploaded.
 - Manifest package ID and selected manifest attributes are changed, but DEX strings, native libraries and assets are not rewritten.
 - Successful signature verification does not guarantee app launch, login, OAuth or backend compatibility.
 - The signing key is stored in Android Keystore and has no export/import flow yet. Uninstalling the app or losing the device can prevent future updates to variants signed with that key.

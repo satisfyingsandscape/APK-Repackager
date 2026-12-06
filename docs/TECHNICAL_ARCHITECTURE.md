@@ -3,7 +3,7 @@
 ## Current implementation
 
 - MainActivity: Compose UI, Storage Access Framework import/export, background coroutine orchestration and progress/error status.
-- ApkInspector: copies one APK to app-private cache, enforces input/ZIP expansion limits, validates the manifest entry and reads package metadata through PackageManager.
+- ApkInspector: copies one APK to app-private cache, enforces a 1 GB input limit and a 1.5 GB ZIP expansion limit, validates the manifest entry and reads package metadata through PackageManager.
 - PackageIdGenerator: proposes a distinct reverse-domain package ID and validates Android-compatible ASCII syntax.
 - ApkRepackager: uses Apktool to decode and rebuild resources/manifest; edits the package ID, launcher label and a limited set of package-prefixed manifest attributes.
 - ApkSigningKey: creates and reuses an RSA signing key in Android Keystore.

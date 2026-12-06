@@ -2,7 +2,7 @@
 
 An offline-first Android app for creating separately installable variants of APKs you own or are authorized to modify.
 
-> **Development status: experimental 0.2.0.** The app now has an end-to-end decode → manifest edit → rebuild → sign → verify → export pipeline. It still needs real-device testing across APK families and Android versions. Do not treat this as a stable universal APK cloner yet.
+> **Development status: experimental 0.2.1.** The app now has an end-to-end decode → manifest edit → rebuild → sign → verify → export pipeline. It still needs real-device testing across APK families and Android versions. Do not treat this as a stable universal APK cloner yet.
 
 ## Current implementation
 - Pick one APK through Android's Storage Access Framework.
@@ -16,7 +16,7 @@ An offline-first Android app for creating separately installable variants of APK
 - Keep the original APK unchanged. APK contents are not uploaded.
 
 ## Current limits and compatibility warnings
-- Input is limited to one APK, at most 300 MB, with a 1.5 GB uncompressed ZIP-content limit.
+- Input is limited to one APK, at most 1 GB, with a 1.5 GB uncompressed ZIP-content limit. APKs are copied and processed locally; they are never uploaded. The 1 GB cap is a local safety limit, not a network-transfer limit.
 - APKS, XAPK, APKM and split APK sets are not implemented.
 - The current transformer does **not** rewrite arbitrary package-name strings embedded in DEX bytecode, native libraries, assets or server configuration. Apps that hard-code their original package ID may fail or behave incorrectly.
 - OAuth redirects, provider authorities, signature permissions, Play Integrity, licensing, anti-tamper checks and backend allowlists can prevent a repackaged app from working.
