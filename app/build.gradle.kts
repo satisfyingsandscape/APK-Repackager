@@ -3,6 +3,25 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+val apktoolAar = layout.buildDirectory.file("apktool/apktool-android-1.0.0.aar")
+val downloadApktoolAndroid by tasks.registering {
+    outputs.file(apktoolAar)
+    doLast {
+        val target = apktoolAar.get().asFile
+        target.parentFile.mkdirs()
+        val url = uri("https://github.com/anirudhmalik/apktool-android/releases/download/v1.0.0/apktool-android-1.0.0.aar").toURL()
+        url.openStream().use { input -> target.outputStream().use { output -> input.copyTo(output) } }
+    }
+}
+val extractApktoolNatives by tasks.registering(Copy::class) {
+    dependsOn(downloadApktoolAndroid)
+    from({ zipTree(apktoolAar.get().asFile) }) {
+        include("jni/**")
+        eachFile { relativePath = relativePath.stripFirstSegments(1) }
+        includeEmptyDirs = false
+    }
+    into(layout.buildDirectory.dir("generated/apktool/jniLibs"))
+}
 android {
     namespace = "dev.apkrepackager"
     compileSdk = 35
@@ -10,13 +29,20 @@ android {
         applicationId = "dev.apkrepackager"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
+    sourceSets.getByName("main").jniLibs.srcDir(layout.buildDirectory.dir("generated/apktool/jniLibs"))
+    packaging { jniLibs { useLegacyPackaging = true } }
+    androidResources { noCompress += "apk" }
     buildFeatures { compose = true }
-    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
     kotlinOptions { jvmTarget = "17" }
 }
+tasks.named("preBuild").configure { dependsOn(extractApktoolNatives) }
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.10.0")
@@ -24,5 +50,8 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("org.apktool:apktool-lib:3.0.3")
+    implementation("com.android.tools.build:apksig:8.7.3")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
