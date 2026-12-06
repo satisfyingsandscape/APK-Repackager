@@ -46,7 +46,7 @@ class AppSettings(context: Context) : VaultSettings {
 
     /** Ask for authentication when the app comes to the foreground, before showing anything. */
     var lockOnLaunch: Boolean
-        get() = prefs.getBoolean(KEY_LOCK_ON_LAUNCH, true)
+        get() = prefs.getBoolean(KEY_LOCK_ON_LAUNCH, false)
         set(value) = prefs.edit().putBoolean(KEY_LOCK_ON_LAUNCH, value).apply()
 
     var defaultSchemes: SignatureSchemes
