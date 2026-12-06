@@ -95,3 +95,18 @@ The current integration uses the desktop-oriented org.apktool:apktool-lib:3.0.3 
 - Its CI build completed successfully, but the user's real-device test then exposed the missing javax.imageio.ImageIO dependency. Do not describe 0.2.3 as working or stable.
 - The source commit for the 0.2.3 version bump was 8be8405eae32b21484b9d09b820298b306d2c3d0; the subsequent Android JVM property initialization commit was 2286fc3461469f42d20624b7d0e8ec23dda851ae.
 - No fix for the ImageIO/java.awt incompatibility has been implemented or verified yet.
+
+
+## Superseding migration decision — 2026-12-06
+
+The user asked to proceed with the simpler Android APK cloning application, not to pause while waiting for a manually created fork. Do not ask the user to create a fork as a prerequisite.
+
+- Upstream reference: https://github.com/miron404/app-cloner (public source, README reviewed on 2026-12-06).
+- The upstream project uses REAndroid ARSCLib to rewrite binary manifests/resources in place; it does not decompile/recompile with desktop Apktool, so it avoids the known javax.imageio/java.awt runtime incompatibility in the current implementation.
+- It already includes split APK/container handling, automatic APK signing, manifest/package rewriting, launcher icon rendering/badging that preserves adaptive icon layers and background, verification, install/export, and build lifecycle handling.
+- User-facing signing identity/security screens and fields must be removed. Keep signing as an automatic internal step using a locally persisted key; do not expose key identity details (CN/O/OU/L/ST/C, serial, fingerprint, algorithm, etc.).
+- Keep the user flow simple: choose installed app or APK source, edit app name/package ID, optionally configure the badge/icon, then build/install/export. The user asked for local processing and explicitly does not want arbitrary low file-size limits merely because the files are local. Do not add a fixed 300 MB cap; retain only justified safety/disk-space protections and explain them.
+- Preserve original icon artwork/background; add the clone badge as an overlay/layer, not by replacing the source icon background.
+- Working branch in the user's existing repository: `app-cloner-migration`. This is a migration branch in APK-Repackager because the GitHub integration does not expose a fork-creation action. Do not claim a fork was created.
+- Before release: port/adapt the upstream code with attribution and compatible license, remove identity-management UI while retaining automatic signing internals, update project identity/branding to APK-Repackager, run tests/CI, produce a real installable APK, and publish/verify a GitHub Release per the mandatory release workflow.
+- Do not claim the migration or app is complete until source code, build, and APK asset have all been verified.
