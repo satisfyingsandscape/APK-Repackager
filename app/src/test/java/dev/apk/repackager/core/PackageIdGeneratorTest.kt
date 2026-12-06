@@ -13,7 +13,7 @@ class PackageIdGeneratorTest {
 
     @Test
     fun fallsBackWhenOriginalCannotProduceValidPackage() {
-        assertEquals("app.repackaged.clone", PackageIdGenerator.suggest("Not a package"))
+        assertEquals("app.repackaged.clone", PackageIdGenerator.suggest("..."))
     }
 
     @Test
