@@ -9,7 +9,6 @@ import brut.androlib.Config
 import com.android.apksig.ApkSigner
 import com.android.apksig.ApkVerifier
 import java.io.File
-import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.transform.OutputKeys
 import javax.xml.transform.TransformerFactory
@@ -111,8 +110,6 @@ class ApkRepackager(private val context: Context) {
             setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
             setFeature("http://xml.org/sax/features/external-general-entities", false)
             setFeature("http://xml.org/sax/features/external-parameter-entities", false)
-            setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "")
-            setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "")
         }
         val document = factory.newDocumentBuilder().parse(manifest)
         val root = document.documentElement
@@ -138,10 +135,9 @@ class ApkRepackager(private val context: Context) {
                 updatePackagePrefixedAttribute(element, "name", oldPackage, newPackage)
             }
         }
-        val transformer = TransformerFactory.newInstance().apply {
-            setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "")
-            setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "")
-        }.newTransformer().apply {
+        // The parser above rejects DOCTYPE declarations and disables external entities.
+        // This transformer only serializes the already-parsed in-memory DOM.
+        val transformer = TransformerFactory.newInstance().newTransformer().apply {
             setOutputProperty(OutputKeys.ENCODING, "UTF-8")
             setOutputProperty(OutputKeys.INDENT, "yes")
         }
