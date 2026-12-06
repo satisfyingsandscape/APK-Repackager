@@ -1,30 +1,43 @@
 # Technical architecture
 
-## Current prototype
-- `MainActivity`: Compose UI and document picker.
-- `ApkInspector`: copies the selected document into private cache, validates ZIP/manifest presence and reads package metadata through PackageManager.
-- `PackageIdGenerator`: proposes a distinct reverse-domain package ID and validates its syntax.
-- No transformation engine is connected; the Repackage button is disabled.
+## Current implementation
 
-## Planned pipeline
-1. SAF URI to private workspace; enforce size/free-space limits.
-2. Detect APK vs archive containing split APKs; reject ambiguous inputs.
-3. Parse binary XML, resources.arsc, DEX, native libraries, manifest components and signing block.
-4. Produce a transformation plan and compatibility risk report.
-5. Rebuild manifest/resources using a maintained Android-compatible toolchain.
-6. Audit package references in DEX/resources/native payload; change only understood references.
-7. Rebuild and align.
-8. Sign with maintained apksig support; v4 is an additional idsig artifact, not a replacement for v2/v3.
-9. Verify signer, package ID, label, ZIP integrity and installability.
-10. Export through SAF and optionally launch Android's installer.
+- MainActivity: Compose UI, Storage Access Framework import/export, background coroutine orchestration and progress/error status.
+- ApkInspector: copies one APK to app-private cache, enforces input/ZIP expansion limits, validates the manifest entry and reads package metadata through PackageManager.
+- PackageIdGenerator: proposes a distinct reverse-domain package ID and validates Android-compatible ASCII syntax.
+- ApkRepackager: uses Apktool to decode and rebuild resources/manifest; edits the package ID, launcher label and a limited set of package-prefixed manifest attributes.
+- ApkSigningKey: creates and reuses an RSA signing key in Android Keystore.
+- apksig: signs with v1/v2/v3 and verifies the output before it can be exported.
+- Android-compatible aapt2 is extracted from the apktool-android v1.0.0 AAR at build time. The Apktool library and signing library are resolved from Maven repositories.
 
-## Major risks
-- APKTool is a desktop Java toolchain with native/platform assumptions; it cannot be assumed to run on Android just by adding a dependency.
-- PackageManager inspects APK metadata but does not provide an API to rewrite binary manifests/resources.
-- Hard-coded package IDs, provider authorities, signature permissions, shared UID, OAuth callbacks, Play Integrity, licensing and server allowlists can break.
-- Native libraries may embed package identifiers.
-- Split APKs must remain a consistent install set.
-- Losing the signing key prevents updates to already-installed repackaged variants.
+## Current transformation boundary
 
-## Modules planned
-`app`, `core/analysis`, `core/transform`, `core/signing`, `core/formats`, `docs`.
+The current release changes the manifest package ID and selected manifest attributes. It does not perform a whole-program package rename. DEX strings, native libraries, assets, OAuth redirect registrations and remote backend configuration may still contain the original identity. Such references are not blindly replaced because arbitrary string replacement can corrupt unrelated application data or behavior.
+
+## Pipeline
+
+1. SAF URI to app-private cache; enforce size and ZIP expansion limits.
+2. Inspect package metadata and validate the requested new identity.
+3. Decode APK resources and manifest with Apktool.
+4. Reject shared-user-ID manifests; update package ID, launcher label and selected package-prefixed attributes.
+5. Rebuild an unsigned APK with Apktool/aapt2.
+6. Sign using the persistent Android Keystore RSA identity and apksig v1/v2/v3.
+7. Verify signature and re-read the package ID with PackageManager.
+8. Export through SAF. The original source file is never overwritten.
+
+## Major risks / next work
+
+- Add DEX/native/assets package-reference analysis and a conservative compatibility report.
+- Test temp-file behavior and aapt2 execution on API 26+ devices and all supported ABIs.
+- Test large and vendor-specific APKs; Apktool cannot rebuild every APK.
+- Add split APK set handling with consistent base/config split semantics.
+- Add a user-controlled signing-key backup/import workflow. Android Keystore keys are not portable by default; uninstalling the app/device loss can strand previously signed variants.
+- Add output cleanup, persisted job state, cancellation and free-space checks.
+- Add instrumentation tests with redistributable test APK fixtures.
+- Test actual installation, launch and update behavior on real devices. CI compilation alone is insufficient.
+
+## Security / compatibility boundaries
+
+- No root, no APK upload, and no broad storage permission.
+- Do not rewrite unknown DEX/native references or bypass licensing, Play Integrity, anti-cheat, signature checks or remote access controls.
+- A new package ID permits side-by-side installation only when the app does not depend on incompatible package/signature assumptions.
