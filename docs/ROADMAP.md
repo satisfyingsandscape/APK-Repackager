@@ -21,9 +21,12 @@
 - [ ] Add installed-package collision warnings.
 - [ ] Add signing-key backup/import and recovery.
 
-## Phase 3 — formats and robustness
-- [ ] Support APKS split sets and install/export them consistently.
-- [ ] Add XAPK/APKM support where feasible.
+## Phase 3 — split formats and robustness
+- [x] Select raw base APK plus all matching split APKs.
+- [x] Rewrite and sign every selected split with one shared signing identity.
+- [x] Export a ZIP containing the rebuilt base and split APKs.
+- [ ] Parse APKS/XAPK/APKM archive containers and update their metadata safely.
+- [ ] Add direct split installation with Android PackageInstaller sessions or standards-compliant bundletool archive export.
 - [ ] Add cleanup, cancellation, progress reporting and free-space checks.
 - [ ] Add reproducible fixtures and instrumentation tests across Android versions.
 

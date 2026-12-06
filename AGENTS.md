@@ -4,7 +4,7 @@ Read this file at the start of every new conversation or coding session. The rep
 
 ## Mandatory first steps
 
-1. Read `README.md`, `docs/CONVERSATION_SUMMARY.md`, `docs/PROJECT_SPEC.md`, `docs/TECHNICAL_ARCHITECTURE.md`, `docs/KNOWN_ISSUES.md`, `docs/SECURITY.md` and `docs/ROADMAP.md`.
+1. Read README.md, docs/CONVERSATION_SUMMARY.md, docs/PROJECT_SPEC.md, docs/TECHNICAL_ARCHITECTURE.md, docs/KNOWN_ISSUES.md, docs/SECURITY.md and docs/ROADMAP.md.
 2. Inspect the current source and recent commits before editing.
 3. Check the latest GitHub Actions run and inspect failed job logs.
 4. Preserve working behavior and make focused changes.
@@ -30,11 +30,11 @@ The Android CI workflow builds on pushes and pull requests. It publishes a prere
 ## Product and technical context
 
 - Product: APK Repackager, an offline-first Android app for creating a separately installable variant of a user-owned or authorized APK.
-- Target flow: select an APK, inspect it, enter a new display name and distinct package/application ID, rebuild, sign automatically, verify and export.
+- Target flow: select an APK or raw split set, inspect it, enter a new display name and distinct package/application ID, rebuild, sign automatically, verify and export.
 - A distinct package/application ID is required for side-by-side installation; a new signature alone is not enough.
-- The original APK must remain unchanged. APK contents are processed locally and are never uploaded by the app.
+- The original APKs must remain unchanged. APK contents are processed locally and are never uploaded by the app.
 - No root, PC/CLI or broad storage permission should be required for the end user.
-- Public-facing UI, README and release notes should be in English. Communicate with the user in French and use informal `tu`.
+- Public-facing UI, README and release notes should be in English. Communicate with the user in French and use informal tu.
 - Prefer free/open-source dependencies.
 
 ## Current implementation facts
@@ -44,7 +44,8 @@ The Android CI workflow builds on pushes and pull requests. It publishes a prere
 - Signing: persistent RSA key in Android Keystore; apksig v1/v2/v3 signing and verification.
 - Current transformation updates package/resource mapping, app label and selected package-prefixed manifest attributes.
 - LauncherIconBadger renders the source APK's Drawable through Android PackageManager, adds a clone badge, writes a new mipmap-nodpi PNG resource and updates manifest icon references. This preserves the visible artwork/background but flattens adaptive icon layers and vectors. Unsupported icon resolution should leave the original icon unchanged and show a warning.
-- Current build handles one APK only. APKS/XAPK/APKM and split sets are not implemented.
+- Raw split-set support: user selects exactly one base APK plus all matching raw split APKs. The app validates common package ID and unique split names, rebuilds every module with the same package ID and signing key, then exports a ZIP containing the base and split APKs. This is not a bundletool APKS archive and is not directly installable from the ZIP; extract all APKs and install them together with a split-APK installer.
+- APKS/XAPK/APKM archive containers and direct in-app split installation are not implemented.
 - DEX/native-library/assets package strings are not generally rewritten.
 - There is intentionally no arbitrary APK file-size cap at the user's request. Do not reintroduce a hard size limit without explicit discussion. Keep safe ZIP structure validation (currently a 100,000-entry limit), fail safely and preserve the original.
 - Device storage and memory remain practical constraints.
@@ -62,7 +63,7 @@ The Android CI workflow builds on pushes and pull requests. It publishes a prere
 
 ## Handoff requirements
 
-At the end of a substantial coding session, update `docs/CONVERSATION_SUMMARY.md` with:
+At the end of a substantial coding session, update docs/CONVERSATION_SUMMARY.md with:
 - current version and latest commit;
 - features and files changed;
 - latest CI result and run ID;
