@@ -1,8 +1,11 @@
 # Known issues
 
-## Experimental 0.2.2
-- Android Apktool temporary storage is now explicitly configured through `Config.setTempDirectory`; this addresses a missing Android runtime path configuration, but the original device-specific `brut.androlib.res.Framework` failure still requires real-device retesting.
-- Error reporting now includes nested exception classes/messages to expose the underlying cause if another failure occurs.
+## Experimental 0.2.3 — real-device runtime blocker
+- The user still encounters `NoClassDefFoundError: javax.imageio.ImageIO` with `ClassNotFoundException` while processing an APK. This is an Android platform compatibility issue in Apktool 3.0.3, not an input size or package ID issue.
+- Upstream Apktool 3.0.3 `ResNinePatchStreamDecoder` uses `javax.imageio.ImageIO` and desktop `java.awt.image.BufferedImage`, `Raster`, and `WritableRaster` to decode/re-encode nine-patch PNG resources. Android does not provide these desktop APIs.
+- A valid fix must replace/adapt this decoder using Android graphics APIs while preserving nine-patch chunk metadata, padding, stretch divs and optical/layout bounds, or switch to a maintained Android-compatible Apktool runtime. Adding ImageIO alone is insufficient because java.awt.image is also missing.
+- Apktool 3.0.3 `brut.util.OSDetection` also assumes non-null `os.name` and `sun.arch.data.model`; the app now initializes these and `user.home`/`java.io.tmpdir` before use. This only addresses the previously observed `ExceptionInInitializerError` caused by null system properties.
+- Version 0.2.3 CI compiled and a GitHub pre-release APK asset exists, but real-device runtime testing exposed this blocker. Do not describe the app as working or stable.
 
 ## Experimental 0.2.1
 - Single APK only; APKS, XAPK, APKM and split sets are not implemented.
