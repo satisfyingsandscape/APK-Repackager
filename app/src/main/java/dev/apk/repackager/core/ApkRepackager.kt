@@ -95,10 +95,13 @@ class ApkRepackager(private val context: Context) {
         val tempDir = File(context.cacheDir, "apktool").apply { mkdirs() }
         val aapt2 = File(context.applicationInfo.nativeLibraryDir, "libaapt2.so")
         require(aapt2.isFile) { "The bundled Android aapt2 binary is missing for this device ABI." }
-        return Config().apply {
+
+        // Upstream Apktool's JVM temp-file helpers default to /tmp, which is not
+        // writable/available in ordinary Android app sandboxes.
+        System.setProperty("java.io.tmpdir", tempDir.absolutePath)
+        return Config("android").apply {
             setAaptBinary(aapt2.absolutePath)
             setFrameworkDirectory(frameworkDir.absolutePath)
-            setTempDirectory(tempDir)
         }
     }
 
