@@ -1,6 +1,6 @@
 # Product specification
 
-## Current experimental MVP (0.2.4)
+## Current experimental MVP (0.2.5)
 
 - Native Android app in Kotlin/Jetpack Compose.
 - Storage Access Framework picker for one APK or a multi-selection of raw split APK files.
