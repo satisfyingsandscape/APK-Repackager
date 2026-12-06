@@ -50,7 +50,7 @@ object LauncherIconBadger {
 
         val table = requireNotNull(module.tableBlock) { "The APK resource table is missing." }
         val packageId = (originalIconId ushr 24) and 0xff
-        val packageBlock = requireNotNull(table.getPackage(packageId)) {
+        val packageBlock = requireNotNull(table.getPackageBlockById(packageId)) {
             "The original launcher icon resource package could not be found."
         }
         val resourceName = uniqueResourceName(packageBlock)
