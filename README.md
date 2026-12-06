@@ -2,7 +2,7 @@
 
 An offline-first Android app for creating separately installable variants of APKs you own or are authorized to modify.
 
-> **Development status: experimental 0.2.4.** The current implementation uses ARSCLib instead of Apktool because Apktool's desktop-oriented AWT/ImageIO dependencies are not compatible with Android's runtime. The ARSCLib rebuild, icon badge and split-set code compile in GitHub Actions, but APK processing has not yet been validated on a physical Android device. Do not treat this as a stable universal APK cloner.
+> **Development status: experimental 0.2.5.** The current implementation uses ARSCLib instead of Apktool because Apktool's desktop-oriented AWT/ImageIO dependencies are not compatible with Android's runtime. The ARSCLib rebuild, icon badge and split-set code compile in GitHub Actions, but APK processing has not yet been validated on a physical Android device. Do not treat this as a stable universal APK cloner.
 
 ## Current implementation
 
