@@ -377,10 +377,12 @@ class CloneViewModel(application: Application) : AndroidViewModel(application) {
             return false
         }
         val identity = vault.identities.value.firstOrNull { it.id == request.identityId }
+            ?: vault.identities.value.firstOrNull()
         if (identity == null) {
-            _state.update { it.copy(error = "Choose a signing identity first") }
+            _state.update { it.copy(error = "The automatic signing key is still being prepared. Try again in a moment.") }
             return false
         }
+        val signedRequest = request.copy(identityId = identity.id)
         if (!PackageNames.isValid(request.packageName)) {
             _state.update { it.copy(error = "'${request.packageName}' is not a valid package name") }
             return false
@@ -394,7 +396,7 @@ class CloneViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         _state.update { it.copy(report = null, built = null, error = null, message = null) }
-        return builds.start(source, request, identity, existing)
+        return builds.start(source, signedRequest, identity, existing)
     }
 
     fun cancelBuild() {
