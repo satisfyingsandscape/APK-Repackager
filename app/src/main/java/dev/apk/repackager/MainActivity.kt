@@ -171,7 +171,12 @@ private fun RepackagerScreen() {
                             val output = result.getOrNull()
                             generatedFile = output?.file
                             status = if (output != null) {
-                                "Rebuild and signature verification succeeded. Choose where to save the APK."
+                                val badgeStatus = if (output.iconBadgeApplied) {
+                                    "The original icon artwork and background were retained, with a clone badge added."
+                                } else {
+                                    "The original icon was kept, but the badge could not be added: ${output.iconBadgeWarning ?: "unsupported icon format"}"
+                                }
+                                "Rebuild and signature verification succeeded. $badgeStatus Choose where to save the APK."
                             } else {
                                 result.exceptionOrNull()?.toUserDiagnostic() ?: "Repackaging failed."
                             }
