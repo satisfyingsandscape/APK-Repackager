@@ -39,12 +39,13 @@ class ApkRepackager(private val context: Context) {
         require(request.displayName.isNotBlank()) { "Enter a name for the new app." }
         require(request.displayName.length <= 80) { "The app name must be 80 characters or fewer." }
 
-        val jobDir = File(context.cacheDir, "repackager-${System.currentTimeMillis()}").apply { mkdirs() }
+        val appContext = context.applicationContext
+        val jobDir = File(appContext.cacheDir, "repackager-${System.currentTimeMillis()}").apply { mkdirs() }
         val decodedDir = File(jobDir, "decoded")
         val unsignedApk = File(jobDir, "rebuilt-unsigned.apk")
-        val signedApk = File(context.cacheDir, "repackaged-${System.currentTimeMillis()}.apk")
+        val signedApk = File(appContext.cacheDir, "repackaged-${System.currentTimeMillis()}.apk")
         try {
-            val config = createConfig().apply { setForced(true) }
+            val config = createConfig(appContext).apply { setForced(true) }
             ApkDecoder(request.sourceApk, config).decode(decodedDir)
             val manifest = File(decodedDir, "AndroidManifest.xml")
             require(manifest.isFile) { "Apktool did not produce a decoded AndroidManifest.xml." }
@@ -89,18 +90,18 @@ class ApkRepackager(private val context: Context) {
         }
     }
 
-    private fun createConfig(): Config {
-        val frameworkDir = File(context.filesDir, "apktool/framework").apply { mkdirs() }
-        val tempDir = File(context.cacheDir, "apktool").apply { mkdirs() }
-        val aapt2 = File(context.applicationInfo.nativeLibraryDir, "libaapt2.so")
+    private fun createConfig(appContext: Context): Config {
+        val frameworkDir = File(appContext.filesDir, "apktool/framework").apply { mkdirs() }
+        val tempDir = File(appContext.cacheDir, "apktool").apply { mkdirs() }
+        val aapt2 = File(appContext.applicationInfo.nativeLibraryDir, "libaapt2.so")
         require(aapt2.isFile) { "The bundled Android aapt2 binary is missing for this device ABI." }
 
-        // Upstream Apktool's JVM temp-file helpers default to /tmp, which is not
-        // writable/available in ordinary Android app sandboxes.
-        System.setProperty("java.io.tmpdir", tempDir.absolutePath)
+        // Configure Apktool's own temp-file abstraction as well as the JVM property.
+        // Setting only java.io.tmpdir is insufficient for brut.util.OS on Android.
         return Config("android").apply {
             setAaptBinary(aapt2.absolutePath)
             setFrameworkDirectory(frameworkDir.absolutePath)
+            setTempDirectory(tempDir)
         }
     }
 
