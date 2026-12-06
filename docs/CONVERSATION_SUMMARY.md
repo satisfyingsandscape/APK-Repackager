@@ -40,6 +40,8 @@ A new signature alone does not permit parallel installation. A distinct package/
 - Be direct and honest about what works; never claim an APK was rebuilt if it was not.
 - English source code, UI and public documentation.
 - Public GitHub repository and GitHub Releases for published versions.
+- Mandatory user requirement: whenever a coding task/version is finished, create a GitHub Release containing the actual built, installable APK as a downloadable release asset. A source-code ZIP is not enough. Verify the release and APK asset before telling the user it is ready. If build/release fails, report the blocker honestly and do not claim completion.
+- At the start of every new coding conversation, read the root `AGENTS.md` file and verify the live repository/CI state.
 - No paid or subscription-gated functionality.
 - Document edge cases and limitations.
 
