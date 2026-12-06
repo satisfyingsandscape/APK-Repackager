@@ -183,6 +183,10 @@ private fun RepackagerScreen() {
             style = MaterialTheme.typography.bodySmall
         )
         Text(
+            "Signing key warning: the key stays in this app's Android Keystore. Do not uninstall this app or clear its data if you need to update previously created variants. Key backup is not available yet.",
+            style = MaterialTheme.typography.bodySmall
+        )
+        Text(
             "Your source APK is kept unchanged. APK contents are processed locally and are never uploaded.",
             style = MaterialTheme.typography.bodySmall
         )
