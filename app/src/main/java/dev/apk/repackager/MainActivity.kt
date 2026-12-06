@@ -73,7 +73,9 @@ private fun RepackagerScreen() {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
             busy = true
+            metadata?.cachedFile?.delete()
             metadata = null
+            generatedFile?.delete()
             generatedFile = null
             status = "Inspecting APK…"
             scope.launch {
