@@ -5,6 +5,8 @@ on:
   pull_request:
     branches: [ main ]
     types: [ opened, synchronize, reopened, closed ]
+  schedule:
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -28,29 +30,52 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: apk-repackager-debug
-          path: app/build/outputs/apk/debug/*.apk
       - name: Read app version
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true)
         id: version
         shell: bash
         run: |
           VERSION="$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)"
           test -n "$VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Check whether this version is already released
+        id: release_check
+        uses: actions/github-script@v7
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        with:
+          script: |
+            const tag = `v${process.env.VERSION}`;
+            try {
+              await github.rest.repos.getReleaseByTag({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                tag
+              });
+              core.setOutput('exists', 'true');
+            } catch (error) {
+              if (error.status === 404) {
+                core.setOutput('exists', 'false');
+              } else {
+                throw error;
+              }
+            }
+      - name: Build debug APK and run unit tests
+        if: github.event_name != 'schedule' || steps.release_check.outputs.exists != 'true'
+        run: gradle --no-daemon testDebugUnitTest assembleDebug
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'schedule' || steps.release_check.outputs.exists != 'true'
+        with:
+          name: apk-repackager-debug
+          path: app/build/outputs/apk/debug/*.apk
       - name: Prepare release APK
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true)
+        if: ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) || github.event_name == 'schedule') && steps.release_check.outputs.exists != 'true'
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           mkdir -p release
           cp app/build/outputs/apk/debug/*.apk "release/APK-Repackager-${VERSION}-debug.apk"
       - name: Publish GitHub Release
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true)
+        if: ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) || github.event_name == 'schedule') && steps.release_check.outputs.exists != 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
@@ -62,6 +87,6 @@ jobs:
 
             Download the APK asset below. This is a debug-signed build intended for testing, not a production Play Store release.
 
-            CI verifies that the Android project compiles. It does not replace installation and runtime testing on real devices.
+            CI runs unit tests and compiles the Android project. It does not replace installation and runtime testing on real devices.
           files: release/*.apk
           fail_on_unmatched_files: true
