@@ -20,7 +20,9 @@ data class RepackageOutput(
     val file: File,
     val packageName: String,
     val displayName: String,
-    val signerSha256: String
+    val signerSha256: String,
+    val iconBadgeApplied: Boolean,
+    val iconBadgeWarning: String?
 )
 
 /** Rewrites the binary manifest and resource table in place with Android-compatible ARSCLib. */
@@ -45,6 +47,7 @@ class ApkRepackager(private val context: Context) {
                 "This APK does not contain a readable Android manifest."
             }
             rewriteManifest(module, manifest, request)
+            val iconBadgeResult = LauncherIconBadger.apply(context, module, request.sourceApk)
             module.writeApk(unsignedApk)
             require(unsignedApk.isFile && unsignedApk.length() > 0L) {
                 "ARSCLib did not produce a rebuilt APK."
@@ -78,7 +81,14 @@ class ApkRepackager(private val context: Context) {
                 .joinToString("") { byte -> "%02X".format(byte.toInt() and 0xff) }
             finalApk = File(context.cacheDir, "repackaged-${System.currentTimeMillis()}.apk")
             signedApk.copyTo(finalApk!!, overwrite = true)
-            return RepackageOutput(finalApk!!, packageInfo.packageName, request.displayName, certDigest)
+            return RepackageOutput(
+                finalApk!!,
+                packageInfo.packageName,
+                request.displayName,
+                certDigest,
+                iconBadgeResult.isSuccess,
+                iconBadgeResult.exceptionOrNull()?.message
+            )
         } catch (error: Throwable) {
             finalApk?.delete()
             throw error
