@@ -192,7 +192,7 @@ class ApkRepackager(private val context: Context) {
         require(request.displayName.length <= 80) { "The app name must be 80 characters or fewer." }
     }
 
-    private fun signerConfig(identity: ApkSigningKey.Identity): ApkSigner.SignerConfig =
+    private fun signerConfig(identity: SigningIdentity): ApkSigner.SignerConfig =
         ApkSigner.SignerConfig.Builder(
             "APK Repackager", identity.privateKey, identity.certificateChain
         ).build()
