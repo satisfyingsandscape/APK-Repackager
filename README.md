@@ -32,4 +32,4 @@ GitHub Actions builds a debug APK on pushes and pull requests. A green CI build 
 ## Safety
 Use only APKs you own or are legally authorized to modify. This project is not intended to impersonate apps, bypass licensing, defeat anti-cheat, or evade security controls.
 
-See the docs directory for the project specification, architecture, known issues and security notes.
+See the docs directory for the project specification, architecture, known issues and security notes. AI coding agents must read [AGENTS.md](AGENTS.md) before working; it includes the mandatory build-and-release workflow.
