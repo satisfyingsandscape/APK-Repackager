@@ -1,65 +1,127 @@
-import java.security.MessageDigest
+import java.io.FileInputStream
+import java.util.Properties
 
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.plugin.compose")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
-val apktoolAar = layout.buildDirectory.file("apktool/apktool-android-1.0.0.aar")
-val downloadApktoolAndroid by tasks.registering {
-    outputs.file(apktoolAar)
-    doLast {
-        val target = apktoolAar.get().asFile
-        target.parentFile.mkdirs()
-        val url = uri("https://github.com/anirudhmalik/apktool-android/releases/download/v1.0.0/apktool-android-1.0.0.aar").toURL()
-        url.openStream().use { input -> target.outputStream().use { output -> input.copyTo(output) } }
-        val digest = MessageDigest.getInstance("SHA-256")
-            .digest(target.readBytes())
-            .joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
-        check(digest == "2efdad9e46570c12db0228949f6ebb42ca25d546c0f2ffbdaa62ebf863e1d4be") {
-            "The downloaded Apktool Android runtime did not match its published SHA-256 checksum."
-        }
-    }
+
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) load(FileInputStream(keystorePropertiesFile))
 }
-val extractApktoolNatives by tasks.registering(Copy::class) {
-    dependsOn(downloadApktoolAndroid)
-    from({ zipTree(apktoolAar.get().asFile) }) {
-        include("jni/**")
-        eachFile { path = path.removePrefix("jni/") }
-        includeEmptyDirs = false
-    }
-    into(layout.buildDirectory.dir("generated/apktool/jniLibs"))
-}
+val hasReleaseSigning = keystoreProperties.getProperty("storeFile") != null
+
 android {
     namespace = "dev.apkrepackager"
     compileSdk = 35
+
     defaultConfig {
         applicationId = "dev.apkrepackager"
-        minSdk = 26
+        minSdk = 33
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.2.3"
+        versionCode = 6
+        versionName = "0.3.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        ndk { abiFilters.clear() }
     }
-    sourceSets.getByName("main").jniLibs.srcDir(layout.buildDirectory.dir("generated/apktool/jniLibs"))
-    packaging { jniLibs { useLegacyPackaging = true } }
-    androidResources { noCompress += "apk" }
-    buildFeatures { compose = true }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = if (hasReleaseSigning) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
-    kotlinOptions { jvmTarget = "17" }
+    kotlinOptions {
+        jvmTarget = "17"
+        freeCompilerArgs += listOf("-opt-in=kotlin.RequiresOptIn")
+    }
+    buildFeatures { compose = true }
+    packaging {
+        resources {
+            excludes += setOf(
+                "/META-INF/{AL2.0,LGPL2.1}",
+                "/META-INF/versions/**/OSGI-INF/MANIFEST.MF",
+                "/META-INF/DEPENDENCIES",
+                "/META-INF/*.kotlin_module",
+            )
+        }
+    }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = true
+            all { test -> test.maxHeapSize = "2g" }
+        }
+    }
+    sourceSets {
+        getByName("main").java.srcDirs("src/main/java", "src/main/kotlin")
+        getByName("test").java.srcDirs("src/test/java", "src/test/kotlin")
+        getByName("androidTest").java.srcDirs("src/androidTest/java", "src/androidTest/kotlin")
+    }
+    lint {
+        abortOnError = true
+        warningsAsErrors = false
+        disable += setOf("GradleDependency", "AndroidGradlePluginVersion", "ObsoleteLintCustomCheck")
+    }
 }
-tasks.named("preBuild").configure { dependsOn(extractApktoolNatives) }
+
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
-    implementation("androidx.activity:activity-compose:1.10.0")
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.compose.material3:material3")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
-    implementation("org.apktool:apktool-lib:3.0.3")
-    implementation("com.android.tools.build:apksig:8.7.3")
-    debugImplementation("androidx.compose.ui:ui-tooling")
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.documentfile)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.extended)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+    implementation(libs.bouncycastle.prov)
+    implementation(libs.bouncycastle.pkix)
+    implementation(libs.apksig)
+    implementation(libs.arsclib)
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.bouncycastle.prov)
+    testImplementation(libs.bouncycastle.pkix)
+    testImplementation(libs.arsclib)
+    androidTestImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
 }
