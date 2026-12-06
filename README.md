@@ -27,7 +27,7 @@ An offline-first Android app for creating separately installable variants of APK
 ## Build
 Open the project in Android Studio with JDK 17 and Android SDK 35. The first build downloads the Android-compatible aapt2 binary, verifies its published SHA-256 checksum, and resolves Maven dependencies. No root access is required. The app itself does not request network permission.
 
-GitHub Actions builds a debug APK on pushes and pull requests. A green CI build checks compilation only; it is not a substitute for installing and testing repackaged apps on real devices.
+GitHub Actions builds a debug APK on pushes and pull requests. On pushes to `main`, it also creates or updates a versioned GitHub pre-release (`v<versionName>`) and attaches the installable debug-signed APK. Bump `versionName` in `app/build.gradle.kts` before publishing a new version. A green CI build checks compilation only; it is not a substitute for installing and testing repackaged apps on real devices. The attached APK is debug-signed and intended for testing, not a production Play Store release.
 
 ## Safety
 Use only APKs you own or are legally authorized to modify. This project is not intended to impersonate apps, bypass licensing, defeat anti-cheat, or evade security controls.
