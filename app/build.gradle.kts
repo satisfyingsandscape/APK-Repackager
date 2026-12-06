@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -11,9 +13,9 @@ val downloadApktoolAndroid by tasks.registering {
         target.parentFile.mkdirs()
         val url = uri("https://github.com/anirudhmalik/apktool-android/releases/download/v1.0.0/apktool-android-1.0.0.aar").toURL()
         url.openStream().use { input -> target.outputStream().use { output -> input.copyTo(output) } }
-        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        val digest = MessageDigest.getInstance("SHA-256")
             .digest(target.readBytes())
-            .joinToString("") { "%02x".format(it) }
+            .joinToString("") { byte -> "%02x".format(byte) }
         check(digest == "2efdad9e46570c12db0228949f6ebb42ca25d546c0f2ffbdaa62ebf863e1d4be") {
             "The downloaded Apktool Android runtime did not match its published SHA-256 checksum."
         }
