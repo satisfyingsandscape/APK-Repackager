@@ -57,10 +57,10 @@ object ApkInspector {
                     entries++
                     require(entries <= MAX_ZIP_ENTRIES) { "APK contains too many ZIP entries to inspect safely." }
                     if (entry.size > 0) {
-                        expanded += entry.size
-                        require(expanded <= MAX_UNCOMPRESSED_BYTES) {
+                        require(entry.size <= MAX_UNCOMPRESSED_BYTES - expanded) {
                             "APK expands beyond the current safety limit."
                         }
+                        expanded += entry.size
                     }
                 }
             }
