@@ -15,7 +15,7 @@ Create an Android app that accepts an APK, asks for a new displayed name, and au
 9. Eventually support APK, APKS, XAPK and split APK packages.
 10. Retain signing-key continuity for updates to repackaged variants.
 
-## Current implementation state (experimental 0.2.1)
+## Current implementation state (experimental 0.2.2)
 - Android Compose interface with local APK picker and metadata inspection.
 - One-APK import with a 1 GB file-size limit and a 1.5 GB ZIP expansion limit. APK contents stay on-device and are never uploaded; the input cap is a local safety bound.
 - Apktool decode/rebuild pipeline wired into the app.
@@ -24,7 +24,8 @@ Create an Android app that accepts an APK, asks for a new displayed name, and au
 - apksig v1/v2/v3 signing and output signature verification.
 - Output package ID is checked before SAF export.
 - Original APK remains unchanged.
-- The 0.2.0 baseline passed CI compilation and release publication. The 0.2.1 size-limit change requires its own CI build; real-device runtime tests are still pending. It is not a stable universal APK cloner.
+- 0.2.1 passed CI compilation and was published as a GitHub pre-release with an installable APK. Real-device runtime tests are still pending. It is not a stable universal APK cloner.
+- 0.2.2 explicitly configures Apktool's `Config.tempDirectory` to the app cache directory, rather than relying only on the JVM `java.io.tmpdir` property. It also reports nested exception causes to make future failures diagnosable. This is a targeted runtime-path fix; the user's `brut.androlib.res.Framework` error still needs retesting on their device.
 
 ## Current limitations
 - No APKS/XAPK/APKM or split APK support.
