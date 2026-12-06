@@ -154,7 +154,7 @@ private fun RepackagerScreen() {
         ElevatedCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("3. Rebuild, sign and export", style = MaterialTheme.typography.titleMedium)
-                Text("The app rebuilds the manifest/resources and signs the result with a persistent key stored in Android Keystore.")
+                Text("The app updates the APK binary manifest and resource table, then signs the result automatically on this device.")
                 Button(
                     onClick = {
                         val source = metadata ?: return@Button
@@ -189,10 +189,6 @@ private fun RepackagerScreen() {
         Text(status, style = MaterialTheme.typography.bodyMedium)
         Text(
             "Important: changing the package ID and signing certificate does not guarantee every app will work. Hard-coded package references, server-side checks, Play Integrity, licensing, or login callbacks may depend on the original identity. Split APK sets are not supported yet. Only modify APKs you own or are authorized to modify.",
-            style = MaterialTheme.typography.bodySmall
-        )
-        Text(
-            "Signing key warning: the key stays in this app's Android Keystore. Do not uninstall this app or clear its data if you need to update previously created variants. Key backup is not available yet.",
             style = MaterialTheme.typography.bodySmall
         )
         Text(

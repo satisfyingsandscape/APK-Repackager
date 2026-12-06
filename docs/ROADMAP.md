@@ -5,29 +5,27 @@
 - [x] Local APK picker and metadata inspection.
 - [x] Editable display name and package ID.
 - [x] Requirements and risk documentation.
-- [ ] Verify first CI build.
 
-## Phase 1 — analysis
-- [ ] File-size/free-space checks and cache cleanup.
-- [ ] APK ZIP structure and manifest parser tests.
-- [ ] Signature inspection and certificate report.
-- [ ] Package ID validation and installed-package collision warnings.
-- [ ] Tests on Android 10–16.
+## Phase 1 — Android-compatible APK transformation
+- [x] Replace desktop-oriented Apktool runtime with ARSCLib for binary manifest/resource-table edits.
+- [x] Keep signing local with Android Keystore and verify output using apksig.
+- [x] Remove arbitrary input file-size cap.
+- [ ] Verify CI build after migration.
+- [ ] Run the migration on a physical Android device with representative APK fixtures.
 
-## Phase 2 — transformation research
-- [ ] Select Android-compatible manifest/resource toolchain.
-- [ ] Prototype binary manifest and resource table edits.
-- [ ] Detect package-bound references and generate risk report.
-- [ ] Reproducible test APK fixtures.
+## Phase 2 — icons and compatibility
+- [ ] Add icon badge editing while preserving the original artwork, background and adaptive icon layers.
+- [ ] Analyze package-bound references and generate a conservative compatibility report.
+- [ ] Add installed-package collision warnings.
+- [ ] Add signing-key backup/import and recovery.
 
-## Phase 3 — build and signing
-- [ ] Rebuild APK while preserving unrelated resources.
-- [ ] Integrate apksig and keystore management.
-- [ ] Verify output metadata and signature.
-- [ ] Export and install output.
+## Phase 3 — formats and robustness
+- [ ] Support APKS split sets and install/export them consistently.
+- [ ] Add XAPK/APKM support where feasible.
+- [ ] Add cleanup, cancellation, progress reporting and free-space checks.
+- [ ] Add reproducible fixtures and instrumentation tests across Android versions.
 
-## Phase 4 — formats and releases
-- [ ] APKS split-set support.
-- [ ] XAPK/APKM support where feasible.
-- [ ] Automated GitHub Releases.
-- [ ] Compatibility matrix and stable release.
+## Phase 4 — releases
+- [ ] Verify installation, launch and update behavior on real devices.
+- [ ] Publish versioned GitHub Releases with actual installable APK assets for every completed coding version.
+- [ ] Build a documented compatibility matrix before calling the app stable.

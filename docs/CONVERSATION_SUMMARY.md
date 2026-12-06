@@ -1,36 +1,39 @@
 # Conversation summary and product decisions
 
 ## User goal
-Create an Android app that accepts an APK, asks for a new displayed name, and automatically creates a separately installable app variant. The original official app must remain installed and untouched. The motivating example was a separately packaged Discord-based APK alongside official Discord.
+Create an Android app that accepts an APK, asks for a new displayed name, and automatically creates a separately installable app variant. The original official app must remain installed and untouched.
 
 ## Desired experience
 1. Pick a local APK.
 2. Enter a new displayed name.
 3. Generate or suggest a different Android application ID.
 4. Change manifest/resource/package-bound references where safe.
-5. Sign the rebuilt APK with a new signing key.
+5. Sign the rebuilt APK with a new signing key automatically in the background.
 6. Export the output and install it through Android's installer.
 7. No root, computer or command line required.
 8. Keep APK processing on-device; never upload private APKs.
 9. Eventually support APK, APKS, XAPK and split APK packages.
 10. Retain signing-key continuity for updates to repackaged variants.
 
-## Current implementation state (experimental 0.2.3)
-- Android Compose interface with local APK picker and metadata inspection.
-- One-APK import with a 1 GB file-size limit and a 1.5 GB ZIP expansion limit. APK contents stay on-device and are never uploaded; the input cap is a local safety bound.
-- Apktool decode/rebuild pipeline wired into the app.
-- Manifest package ID and launcher label rewrite, plus selected package-prefixed attributes.
-- Persistent RSA signing key created in Android Keystore.
-- apksig v1/v2/v3 signing and output signature verification.
-- Output package ID is checked before SAF export.
-- Original APK remains unchanged.
-- 0.2.1 passed CI compilation and was published as a GitHub pre-release with an installable APK. Real-device runtime tests are still pending. It is not a stable universal APK cloner.
-- 0.2.3 initializes the desktop JVM properties that Apktool 3.0.3's OSDetection static initializer assumes are present: os.name, sun.arch.data.model, user.home and java.io.tmpdir. This resolved the earlier null-property startup error sufficiently for execution to proceed further, but does not make the desktop-oriented Apktool library Android-compatible.
-- Real-device testing of 0.2.3 exposed NoClassDefFoundError for javax.imageio.ImageIO. Upstream Apktool 3.0.3 ResNinePatchStreamDecoder also depends on java.awt.image BufferedImage/Raster/WritableRaster, which Android lacks. The next task is to port/replace nine-patch decoding with Android graphics APIs while preserving nine-patch metadata, or migrate to a maintained Android-compatible Apktool fork. See AGENTS.md and KNOWN_ISSUES.md for exact source findings.
-- 0.2.3 CI build succeeded and the pre-release contains APK-Repackager-0.2.3-debug.apk, but the user's real-device runtime test failed. It is not a working/stable release.
+## Current development branch (experimental 0.2.4)
+- Repository: satisfyingsandscape/APK-Repackager.
+- Development branch: `arsclib-implementation`.
+- Draft PR: https://github.com/satisfyingsandscape/APK-Repackager/pull/2.
+- Latest branch commit at this handoff: `1720236af4869cae18ff6eea7ac95f06d352a14d`.
+- Replaced Apktool 3.0.3 with ARSCLib 1.4.0 for binary manifest/resource-table rewriting because Apktool's nine-patch decoder depends on desktop-only javax.imageio/java.awt APIs absent on Android.
+- The current implementation rewrites the binary manifest/resource package mapping, updates the application label and selected package-prefixed manifest attributes, then signs locally with the existing Android Keystore key using apksig v1/v2/v3 and verifies the signature.
+- Removed the arbitrary APK file-size cap. The inspector retains a 100,000 ZIP-entry safety limit. Device storage and memory remain practical limits.
+- Simplified UI copy: signing happens automatically on-device; no signing identity fields are exposed.
+- Updated README, project specification, architecture, known issues, security notes, roadmap and this handoff to reflect the migration.
+- Draft PR #2 has been reopened/updated with the migration summary and remaining work.
+- GitHub Actions Android CI run 47667923491 (run 58) for PR #2 was in progress at the time of this handoff. Do not claim compilation succeeded until the run has a final successful conclusion.
+- The branch has not been tested on a physical Android device. Do not call it working/stable or publish a release yet.
 
-## Current limitations
-- No APKS/XAPK/APKM or split APK support.
+## Current limitations / next work
+- First priority: wait for CI run 47667923491. If it fails, inspect job logs, fix the actual compiler error, push and rerun CI.
+- Then test ARSCLib processing on a real Android device with APK fixtures covering ordinary resources, nine-patch resources, adaptive icons and obfuscated resource tables.
+- Add icon badge editing while preserving the original art/background and adaptive icon layers.
+- Add APKS/XAPK/APKM and split APK support.
 - No arbitrary package-name rewrite inside DEX, native libraries or assets.
 - Login/OAuth, integrity, licensing and backend behavior may still depend on the original package or signature.
 - Signing key backup/import is not implemented. Uninstalling the app or losing the device can prevent updates to previously generated variants.

@@ -19,9 +19,7 @@ data class ApkMetadata(
 )
 
 object ApkInspector {
-    const val MAX_APK_BYTES = 1L * 1024L * 1024L * 1024L
     private const val MAX_ZIP_ENTRIES = 100_000
-    private const val MAX_UNCOMPRESSED_BYTES = 1_500L * 1024L * 1024L
 
     fun inspect(context: Context, uri: Uri): Result<ApkMetadata> = runCatching {
         val name = queryDisplayName(context, uri) ?: "selected.apk"
@@ -39,7 +37,6 @@ object ApkInspector {
                         val count = input.read(buffer)
                         if (count < 0) break
                         copied += count
-                        require(copied <= MAX_APK_BYTES) { "APK is larger than the current 1 GB limit." }
                         output.write(buffer, 0, count)
                     }
                 }
@@ -50,18 +47,11 @@ object ApkInspector {
                     "This ZIP does not contain an Android manifest."
                 }
                 var entries = 0
-                var expanded = 0L
                 val iterator = zip.entries()
                 while (iterator.hasMoreElements()) {
                     val entry = iterator.nextElement()
                     entries++
                     require(entries <= MAX_ZIP_ENTRIES) { "APK contains too many ZIP entries to inspect safely." }
-                    if (entry.size > 0) {
-                        require(entry.size <= MAX_UNCOMPRESSED_BYTES - expanded) {
-                            "APK expands beyond the current safety limit."
-                        }
-                        expanded += entry.size
-                    }
                 }
             }
             val flags = PackageManager.GET_META_DATA
