@@ -1,25 +1,35 @@
 # APK Repackager
 
-An offline-first Android project for creating separately installable variants of APKs you own or are authorized to modify.
+An offline-first Android app for creating separately installable variants of APKs you own or are authorized to modify.
 
-> **Development status:** early prototype. The current app can select and inspect a single APK and prepare a proposed display name/package ID. It does **not yet rebuild or sign APKs**.
+> **Development status: experimental 0.2.0.** The app now has an end-to-end decode → manifest edit → rebuild → sign → verify → export pipeline. It still needs real-device testing across APK families and Android versions. Do not treat this as a stable universal APK cloner yet.
 
-## Goals
-- Run locally on Android; no root and no upload of APK contents.
-- Select an APK with Android's Storage Access Framework.
-- Inspect package metadata and validate user input.
-- Eventually rebuild compatible APKs with a new application ID, display name and signing certificate.
-- Clearly report unsupported formats rather than producing a broken APK.
+## Current implementation
+- Pick one APK through Android's Storage Access Framework.
+- Inspect package name, label, version and file size locally.
+- Validate a new display name and application/package ID.
+- Decode and rebuild the APK with Apktool.
+- Change the manifest package ID and launcher label; update selected package-prefixed manifest attributes such as provider authorities and custom permissions.
+- Sign with a persistent RSA key stored in Android Keystore.
+- Verify the resulting APK signature and confirm the rebuilt package ID before export.
+- Save the new APK using Android's document picker.
+- Keep the original APK unchanged. APK contents are not uploaded.
+
+## Current limits and compatibility warnings
+- Input is limited to one APK, at most 300 MB, with a 1.5 GB uncompressed ZIP-content limit.
+- APKS, XAPK, APKM and split APK sets are not implemented.
+- The current transformer does **not** rewrite arbitrary package-name strings embedded in DEX bytecode, native libraries, assets or server configuration. Apps that hard-code their original package ID may fail or behave incorrectly.
+- OAuth redirects, provider authorities, signature permissions, Play Integrity, licensing, anti-tamper checks and backend allowlists can prevent a repackaged app from working.
+- Shared-user-ID APKs are rejected.
+- The signing key currently lives in Android Keystore. It survives ordinary app updates, but uninstalling APK Repackager or losing the device may make future updates to already-created variants impossible. Key export/import is not implemented yet.
+- A successful rebuild and signature verification do not prove that the app will launch or that its login/network features will work.
 
 ## Build
-Open in Android Studio (JDK 17, Android SDK 35). GitHub Actions builds a debug APK on pushes and pull requests.
+Open the project in Android Studio with JDK 17 and Android SDK 35. The first build downloads the Android-compatible aapt2 binary and Maven dependencies. No root access is required. The app itself does not request network permission.
 
-## Current limitations
-- Only a single `.apk` input is accepted.
-- `.apks`, `.xapk`, split APK sets and APKM are not implemented.
-- Manifest/resource rewriting, APK rebuilding and APK signing are not implemented.
-- Hard-coded package references, OAuth redirects, provider authorities, integrity checks and backend allowlists may prevent an app from working after repackaging.
+GitHub Actions builds a debug APK on pushes and pull requests. A green CI build checks compilation only; it is not a substitute for installing and testing repackaged apps on real devices.
 
-Use only APKs you are legally allowed to modify. Never use this project to impersonate apps, bypass licensing, defeat anti-cheat, or evade security controls.
+## Safety
+Use only APKs you own or are legally authorized to modify. This project is not intended to impersonate apps, bypass licensing, defeat anti-cheat, or evade security controls.
 
-See the `docs/` directory for requirements, architecture, risks, security and roadmap.
+See the docs directory for the project specification, architecture, known issues and security notes.
