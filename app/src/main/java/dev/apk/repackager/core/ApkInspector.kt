@@ -30,6 +30,11 @@ object ApkInspector {
             uris.distinct().forEach { uri ->
                 inspected += inspect(context, uri).getOrThrow()
             }
+            if (inspected.size == 1) {
+                require(inspected.single().splitName.isNullOrBlank()) {
+                    "This is a split APK, not the base APK. Select the base APK and all matching splits together."
+                }
+            }
             if (inspected.size > 1) {
                 val packageNames = inspected.map { it.packageName }.distinct()
                 require(packageNames.size == 1) {
