@@ -74,7 +74,7 @@ object ApkInspector {
                 @Suppress("DEPRECATION")
                 context.packageManager.getPackageArchiveInfo(temp.absolutePath, flags)
             } ?: error("Android could not read this APK's package metadata.")
-            val appInfo = info.applicationInfo
+            val appInfo = info.applicationInfo ?: error("Android could not read this APK's application metadata.")
             appInfo.sourceDir = temp.absolutePath
             appInfo.publicSourceDir = temp.absolutePath
             val label = runCatching {
