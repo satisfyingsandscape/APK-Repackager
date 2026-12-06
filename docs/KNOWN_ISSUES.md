@@ -1,5 +1,9 @@
 # Known issues
 
+## Experimental 0.2.2
+- Android Apktool temporary storage is now explicitly configured through `Config.setTempDirectory`; this addresses a missing Android runtime path configuration, but the original device-specific `brut.androlib.res.Framework` failure still requires real-device retesting.
+- Error reporting now includes nested exception classes/messages to expose the underlying cause if another failure occurs.
+
 ## Experimental 0.2.1
 - Single APK only; APKS, XAPK, APKM and split sets are not implemented.
 - Maximum input size is 1 GB and ZIP-expanded content is capped at 1.5 GB. These are local safety limits; APKs are not uploaded.
