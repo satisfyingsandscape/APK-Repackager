@@ -8,7 +8,7 @@
 - ApkRepackager: uses Apktool to decode and rebuild resources/manifest; edits the package ID, launcher label and a limited set of package-prefixed manifest attributes.
 - ApkSigningKey: creates and reuses an RSA signing key in Android Keystore.
 - apksig: signs with v1/v2/v3 and verifies the output before it can be exported.
-- Android-compatible aapt2 is extracted from the apktool-android v1.0.0 AAR at build time. Apktool 3.0.3 is resolved from Maven. `Config.setTempDirectory(cacheDir/apktool)` is set explicitly; setting only `java.io.tmpdir` does not configure Apktool's Android temp-file abstraction.
+- Android-compatible aapt2 is extracted from the apktool-android v1.0.0 AAR at build time. Apktool 3.0.3 is resolved from Maven. `java.io.tmpdir` is pointed at the app cache directory before Apktool creates temporary files, because Apktool 3.0.3 uses `File.createTempFile()` for this path.
 
 ## Current transformation boundary
 
