@@ -73,3 +73,25 @@ At the end of a substantial coding session, update `docs/CONVERSATION_SUMMARY.md
 - known bugs/blockers and the next concrete task.
 
 A new assistant should begin by reading this file and then verify the live repository/CI state before continuing.
+
+
+## Android runtime compatibility investigation (important — read before touching Apktool)
+
+The current integration uses the desktop-oriented org.apktool:apktool-lib:3.0.3 inside an Android app. A successful Gradle build only proves compilation; it does not prove that Apktool's JVM runtime dependencies exist on Android. Do not assume desktop Java SE classes (especially java.awt.* or javax.imageio.*) are available on Android.
+
+### Confirmed user-device failures and source-level findings
+
+1. Initial resource/framework failure: the user saw brut.androlib.res.Framework. The screenshot only showed the exception class, not its cause. Do not assume this identifies a framework APK problem by itself.
+2. Missing JVM system properties: the user then received ExceptionInInitializerError → NullPointerException from String.toLowerCase() on null. Inspection of Apktool 3.0.3 source brut.util.OSDetection confirmed static initializers call System.getProperty("os.name").toLowerCase() and System.getProperty("sun.arch.data.model").toLowerCase(). Android may not define these desktop JVM properties. The current app sets os.name=Linux, sun.arch.data.model from Process.is64Bit(), user.home to app-private files, and java.io.tmpdir to app cache before constructing/using Apktool. These settings address the observed null-property failure only; they do not make all of Apktool Android-compatible.
+3. Current failure — missing ImageIO: the user reports NoClassDefFoundError: javax.imageio.ImageIO with nested ClassNotFoundException. This is a genuine Android platform API gap, not an APK size or Discord package-ID issue.
+4. Exact Apktool 3.0.3 call site confirmed: upstream file brut.apktool/apktool-lib/src/main/java/brut/androlib/res/decoder/ResNinePatchStreamDecoder.java imports and uses javax.imageio.ImageIO, java.awt.image.BufferedImage, java.awt.image.Raster and java.awt.image.WritableRaster. It calls ImageIO.read(...), creates/manipulates BufferedImage and raster data, then calls ImageIO.write(..., "png", ...). This decoder handles Android nine-patch resource images. Android also lacks the desktop java.awt.image classes, so adding only an ImageIO class or a superficial dependency is not a sufficient fix.
+5. Next technical task: replace/adapt the nine-patch stream decoder for Android using Android graphics APIs (e.g. BitmapFactory, Bitmap, Canvas, Paint, Bitmap.compress) while preserving Apktool's nine-patch chunk parsing, padding, stretch-div metadata, optical/layout bounds and pixel semantics. Alternatively, use a maintained Android-compatible Apktool fork/runtime that has already replaced all desktop-only APIs. Do not silently skip nine-patch decoding or drop metadata because that can corrupt resources.
+6. Compatibility audit required: search the complete Apktool dependency graph and all reachable decode/build code for desktop-only APIs before claiming Android runtime compatibility. At minimum audit javax.imageio, java.awt, javax.swing, desktop filesystem/process assumptions, native binaries/ABIs, and any classes loaded reflectively. Test with APK fixtures containing ordinary PNGs, nine-patch PNGs, XML resources, and large resource tables on a real Android device.
+7. Testing discipline: keep the full stack trace (including every Caused by and the first app/library frame) in diagnostics. Do not infer the failing class solely from the top-level wrapper. Add focused regression tests/fixtures for every discovered missing platform API. A green CI compile and a published APK are not runtime validation.
+
+### Version/status at the time this note was added
+
+- Version 0.2.3 is published as a GitHub pre-release with an installable debug APK: https://github.com/satisfyingsandscape/APK-Repackager/releases/tag/v0.2.3.
+- Its CI build completed successfully, but the user's real-device test then exposed the missing javax.imageio.ImageIO dependency. Do not describe 0.2.3 as working or stable.
+- The source commit for the 0.2.3 version bump was 8be8405eae32b21484b9d09b820298b306d2c3d0; the subsequent Android JVM property initialization commit was 2286fc3461469f42d20624b7d0e8ec23dda851ae.
+- No fix for the ImageIO/java.awt incompatibility has been implemented or verified yet.
