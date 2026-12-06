@@ -2,24 +2,26 @@
 
 An offline-first Android app for creating separately installable variants of APKs you own or are authorized to modify.
 
-> **Development status: experimental 0.2.4.** The current implementation uses ARSCLib instead of Apktool because Apktool's desktop-oriented AWT/ImageIO dependencies are not compatible with Android's runtime. The ARSCLib rebuild and launcher badge code compile in GitHub Actions, but APK processing has not yet been validated on a physical Android device. Do not treat this as a stable universal APK cloner.
+> **Development status: experimental 0.2.4.** The current implementation uses ARSCLib instead of Apktool because Apktool's desktop-oriented AWT/ImageIO dependencies are not compatible with Android's runtime. The ARSCLib rebuild, icon badge and split-set code compile in GitHub Actions, but APK processing has not yet been validated on a physical Android device. Do not treat this as a stable universal APK cloner.
 
 ## Current implementation
 
-- Pick one APK through Android's Storage Access Framework.
-- Inspect package name, label, version and file size locally.
+- Pick one APK or select a complete split APK set (one base APK plus its matching configuration/feature splits) through Android's Storage Access Framework.
+- Validate that all selected APKs share the same package ID and have unique split names.
+- Inspect package name, label, version and file sizes locally.
 - Validate a new display name and application/package ID.
-- Read and rewrite the binary Android manifest and resource table with ARSCLib 1.4.0.
+- Read and rewrite binary Android manifests and resource tables with ARSCLib 1.4.0.
 - Change the manifest package ID and launcher label; update selected package-prefixed manifest attributes such as provider authorities and custom permissions.
 - Render the original launcher Drawable through Android PackageManager, overlay a small clone badge and add the resulting PNG as a new mipmap-nodpi resource. This keeps the original artwork and visible adaptive-icon background.
-- Sign with a persistent RSA key stored in Android Keystore.
-- Verify the resulting APK signature and confirm the rebuilt package ID before export.
-- Save the new APK using Android's document picker.
-- Keep the original APK unchanged. APK contents are processed locally and are never uploaded.
+- Sign every rebuilt APK in a split set with the same persistent RSA key stored in Android Keystore.
+- Verify every resulting APK signature and confirm the rebuilt package ID before export.
+- Save a single rebuilt APK or a ZIP containing the base and split APKs.
+- Keep the original APKs unchanged. APK contents are processed locally and are never uploaded.
 
 ## Current limits and compatibility warnings
 
-- One APK is processed at a time. APKS, XAPK, APKM and split APK sets are not implemented.
+- Split APK support requires selecting the raw base APK and every matching split APK together. APKS, XAPK and APKM archive containers are not parsed directly.
+- A split-set output is a ZIP of signed APKs, not a bundletool APKS archive with toc.pb. Extract all APKs and install them together with a split-APK installer. Direct in-app installation is not implemented yet.
 - There is no arbitrary APK file-size cap in the app. Actual limits depend on available device storage and memory.
 - The current transformer does **not** rewrite arbitrary package-name strings embedded in DEX bytecode, native libraries, assets or server configuration. Apps that hard-code their original package ID may fail or behave incorrectly.
 - OAuth redirects, provider authorities, signature permissions, Play Integrity, licensing, anti-tamper checks and backend allowlists can prevent a repackaged app from working.
@@ -32,7 +34,7 @@ An offline-first Android app for creating separately installable variants of APK
 
 Open the project in Android Studio with JDK 17 and Android SDK 35. The first build resolves Maven dependencies. No root access is required. The app itself does not request network permission.
 
-GitHub Actions runs unit tests and builds a debug APK on pull requests and pushes. A green CI build checks compilation and the small package-ID test suite; it is not a substitute for installing and testing repackaged APKs on real devices. GitHub pre-releases contain debug-signed APKs intended for testing, not production Play Store releases.
+GitHub Actions runs unit tests and builds a debug APK on pull requests and pushes. A green CI build checks compilation and the package-ID test suite; it is not a substitute for installing and testing rebuilt APKs on real devices. GitHub pre-releases contain debug-signed APKs intended for testing, not production Play Store releases.
 
 ## Dependency and license
 
