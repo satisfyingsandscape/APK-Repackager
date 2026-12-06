@@ -31,6 +31,15 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private fun Throwable.toUserDiagnostic(): String {
+    return generateSequence(this) { it.cause }
+        .take(6)
+        .joinToString(" → ") { error ->
+            val message = error.message?.takeIf { it.isNotBlank() }
+            if (message == null) error.javaClass.name else "${error.javaClass.name}: $message"
+        }
+}
+
 @Composable
 private fun RepackagerScreen() {
     val context = LocalContext.current
@@ -61,7 +70,7 @@ private fun RepackagerScreen() {
                 status = if (result.isSuccess) {
                     "Done. The repackaged APK was saved. You can now install it from your file manager."
                 } else {
-                    result.exceptionOrNull()?.message ?: "Could not save the output APK."
+                    result.exceptionOrNull()?.toUserDiagnostic() ?: "Could not save the output APK."
                 }
                 busy = false
             }
@@ -86,7 +95,7 @@ private fun RepackagerScreen() {
                     packageId = PackageIdGenerator.suggest(metadata!!.packageName)
                     status = "APK inspected. Choose a new app name and package ID."
                 } else {
-                    status = result.exceptionOrNull()?.message ?: "Could not inspect this file."
+                    status = result.exceptionOrNull()?.toUserDiagnostic() ?: "Could not inspect this file."
                 }
                 busy = false
             }
@@ -164,7 +173,7 @@ private fun RepackagerScreen() {
                             status = if (output != null) {
                                 "Rebuild and signature verification succeeded. Choose where to save the APK."
                             } else {
-                                result.exceptionOrNull()?.message ?: "Repackaging failed."
+                                result.exceptionOrNull()?.toUserDiagnostic() ?: "Repackaging failed."
                             }
                             busy = false
                             if (output != null) saveLauncher.launch("${packageId.substringAfterLast('.')}.apk")
