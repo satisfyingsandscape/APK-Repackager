@@ -10,11 +10,13 @@
 - [x] Replace desktop-oriented Apktool runtime with ARSCLib for binary manifest/resource-table edits.
 - [x] Keep signing local with Android Keystore and verify output using apksig.
 - [x] Remove arbitrary input file-size cap.
-- [ ] Verify CI build after migration.
+- [x] Add unit tests for package ID suggestion and validation.
 - [ ] Run the migration on a physical Android device with representative APK fixtures.
 
 ## Phase 2 — icons and compatibility
-- [ ] Add icon badge editing while preserving the original artwork, background and adaptive icon layers.
+- [x] Add launcher icon badge using Android's archive Drawable renderer; preserve the visible original artwork/background.
+- [ ] Test standard PNG, adaptive icon and vector icon behavior on physical Android devices.
+- [ ] Preserve separate adaptive foreground/background layers instead of flattening them, if feasible.
 - [ ] Analyze package-bound references and generate a conservative compatibility report.
 - [ ] Add installed-package collision warnings.
 - [ ] Add signing-key backup/import and recovery.
