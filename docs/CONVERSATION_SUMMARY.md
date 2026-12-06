@@ -50,3 +50,20 @@ A new signature alone does not permit parallel installation. A distinct package/
 
 ## Boundaries
 For APKs the user owns or is authorized to modify. Not for impersonation, license bypass, anti-cheat defeat or evasion of integrity/security controls.
+
+
+## Migration decision (2026-12-06)
+
+The previous assistant incorrectly stopped and asked the user to create a fork. The user explicitly said to continue. Work is now proceeding on the `app-cloner-migration` branch in this existing repository; no fork has been created.
+
+The chosen upstream reference is https://github.com/miron404/app-cloner. Its README and key source files were inspected. Its ARSCLib-based in-place binary manifest/resource rewriting avoids the current project's desktop Apktool dependency and its confirmed Android runtime failure on `javax.imageio.ImageIO` / `java.awt`.
+
+User requirements for the migration:
+- Keep APK processing local on the phone.
+- No user-facing Signing Identity or security/certificate metadata screens. Signing must happen automatically in the background using a local persistent key.
+- Keep the workflow simple: choose source APK/app, change app name and package ID, optionally choose icon badge, then build/install/export.
+- Preserve the original icon art and background when adding the badge.
+- Do not impose an arbitrary 300 MB limit on local APK files; use only justified resource/disk protections.
+- Preserve split APK/container support where feasible.
+
+Next implementation steps: port upstream pipeline and supporting files, simplify UI to remove identity-management surfaces, retain automatic signing internally, adapt app branding/package, then run tests/CI and publish a verified APK GitHub Release. No code migration, runtime test, or new APK release has been completed yet.
