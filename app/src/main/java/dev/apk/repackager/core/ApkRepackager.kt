@@ -25,6 +25,7 @@ data class RepackageOutput(
 
 /** Rewrites the binary manifest and resource table in place with Android-compatible ARSCLib. */
 class ApkRepackager(private val context: Context) {
+    private companion object { const val ANDROID_NS = "http://schemas.android.com/apk/res/android" }
     fun repackage(request: RepackageRequest): RepackageOutput {
         require(request.sourceApk.isFile) { "The source APK is no longer available. Please select it again." }
         require(PackageIdGenerator.isValid(request.newPackage)) { "The new package ID is invalid." }
@@ -105,7 +106,7 @@ class ApkRepackager(private val context: Context) {
             while (attributes.hasNext()) {
                 val attribute = attributes.next()
                 val name = attribute.name
-                val value = attribute.dataAsString ?: continue
+                val value = attribute.valueString ?: continue
                 val replacement = when {
                     name == "authorities" -> rewriteAuthorityList(value, request.originalPackage, request.newPackage)
                     name in setOf("permission", "readPermission", "writePermission", "taskAffinity") ->
@@ -118,7 +119,7 @@ class ApkRepackager(private val context: Context) {
                     ) -> rewritePackagePrefix(value, request.originalPackage, request.newPackage)
                     else -> value
                 }
-                if (replacement != value) attribute.setDataAsString(replacement)
+                if (replacement != value) attribute.encode(ANDROID_NS, "android", name, replacement, true)
             }
         }
 
