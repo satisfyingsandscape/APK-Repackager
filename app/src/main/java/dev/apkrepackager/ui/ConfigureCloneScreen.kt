@@ -195,8 +195,7 @@ private fun RebuildNote(editing: CloneRecord, draft: CloneRequest) {
                     "clone of its own. Change it back to update the existing one in place."
             } else {
                 "Settings start from the ones this clone was built with. Installing the result " +
-                    "over the clone already on the device keeps its data, as long as the signing " +
-                    "identity below is the one it was signed with (${editing.identityLabel})."
+                    "over the clone already on the device keeps its data. The same local signing key is reused automatically."
             },
             style = MaterialTheme.typography.bodySmall,
         )
@@ -281,46 +280,9 @@ private fun Form(model: CloneViewModel, state: CloneUiState, draft: CloneRequest
         IconPreviewRow(state.preview, draft.iconMode)
     }
 
-    SectionCard("Signing identity") {
-        IdentityPicker(
-            identities = state.identities,
-            selectedId = draft.identityId,
-            onSelect = { id -> model.editDraft { it.copy(identityId = id) } },
-        )
-        Text(
-            "Reusing one identity across every clone lets them update each other; a clone signed " +
-                "by a different key has to be uninstalled before it can be replaced.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-
-    SectionCard("Deep rename") {
-        ToggleLine(
-            title = "Rewrite package names in the code",
-            body = "Also swaps the old package name where it appears as a string constant in the " +
-                "app's bytecode. Fixes FileProvider and anything else built from " +
-                "BuildConfig.APPLICATION_ID, at the cost of modifying the app. Experimental.",
-            checked = draft.deepRename,
-            onChange = { on ->
-                model.editDraft {
-                    it.copy(deepRename = on, renameIntentActions = it.renameIntentActions && on)
-                }
-            },
-        )
-        ToggleLine(
-            title = "Rename the app's own intent actions",
-            body = "Stops the clone and the original answering each other's broadcasts. Only " +
-                "coherent with the rewrite above, because the code that sends them changes too.",
-            checked = draft.renameIntentActions,
-            enabled = draft.deepRename,
-            onChange = { on -> model.editDraft { it.copy(renameIntentActions = on) } },
-        )
-    }
-
     Button(
         onClick = model::build,
-        enabled = draft.label.isNotBlank() && packageValid && draft.identityId.isNotBlank(),
+        enabled = draft.label.isNotBlank() && packageValid,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(if (state.editing != null) "Rebuild clone" else "Build clone")
