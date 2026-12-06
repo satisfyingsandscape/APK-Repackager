@@ -135,8 +135,10 @@ class ApkRepackager(private val context: Context) {
                 val archiveName = if (isBase) {
                     "base.apk"
                 } else {
+                    // Prefix with a stable index so distinct split names that sanitize to the
+                    // same filename can never overwrite one another inside the ZIP.
                     val safeName = requireNotNull(splitName).replace(Regex("[^A-Za-z0-9._-]"), "_")
-                    "split-$safeName.apk"
+                    "split-${index.toString().padStart(3, '0')}-$safeName.apk"
                 }
                 signedEntries += archiveName to signed
             }
