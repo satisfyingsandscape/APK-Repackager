@@ -54,7 +54,7 @@ object LauncherIconBadger {
             "The original launcher icon resource package could not be found."
         }
         val resourceName = uniqueResourceName(packageBlock)
-        val resourcePath = "res/drawable-nodpi/$resourceName.png"
+        val resourcePath = "res/mipmap-nodpi/$resourceName.png"
         val entry = packageBlock.getOrCreate("", "mipmap", resourceName)
         entry.setValueAsString(resourcePath)
         module.add(ByteInputSource(bytes, resourcePath))
