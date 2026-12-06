@@ -1,6 +1,6 @@
 # Known issues
 
-## Experimental 0.2.4 — ARSCLib, icon badge and split sets not device-validated
+## Experimental 0.2.5 — ARSCLib, icon badge and split sets not device-validated
 
 - The previous Apktool 3.0.3 implementation failed on Android because its nine-patch decoder depended on desktop-only javax.imageio and java.awt.image APIs. That runtime path has been replaced by ARSCLib 1.4.0.
 - GitHub Actions compiles the ARSCLib, launcher badge and split-set code and runs package-ID unit tests, but no real-device APK transformation has yet been confirmed.
