@@ -80,7 +80,7 @@ class ApkRepackager(private val context: Context) {
             }
             val certDigest = java.security.MessageDigest.getInstance("SHA-256")
                 .digest(identity.certificateChain.first().encoded)
-                .joinToString("") { "%02X".format(it) }
+                .joinToString("") { byte -> "%02X".format(byte.toInt() and 0xff) }
             return RepackageOutput(signedApk, packageInfo.packageName, request.displayName, certDigest)
         } catch (error: Throwable) {
             signedApk.delete()
