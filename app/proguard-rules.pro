@@ -1,0 +1,15 @@
+-keep class org.bouncycastle.jcajce.provider.** { *; }
+-keep class org.bouncycastle.jce.provider.** { *; }
+-dontwarn org.bouncycastle.**
+-dontwarn javax.naming.**
+-dontwarn com.android.apksig.**
+-keep class com.android.apksig.** { *; }
+-keepattributes *Annotation*, InnerClasses
+-dontnote kotlinx.serialization.**
+-keepclassmembers class dev.apkrepackager.** { *** Companion; }
+-keepclasseswithmembers class dev.apkrepackager.** { kotlinx.serialization.KSerializer serializer(...); }
+-assumenosideeffects class android.util.Log { public static *** d(...); public static *** v(...); }
+-keep class com.reandroid.** { *; }
+-dontwarn com.reandroid.**
+-dontwarn java.awt.**
+-dontwarn javax.swing.**
