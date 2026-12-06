@@ -18,40 +18,35 @@ Create an Android app that accepts an APK, asks for a new displayed name, and au
 ## Current development state — experimental 0.2.4
 
 - Repository: `satisfyingsandscape/APK-Repackager`.
-- ARSCLib migration was merged to `main` via PR #2.
-- Main merge commit: `e76732ed4eddc4372a0a4a19d25733b04a5680a6`.
-- A subsequent README update on main documents the successful CI compile: `847c74ce543714469bbe7244ce07d8a4a2f6385b`.
+- ARSCLib migration was merged to `main` via PR #2. Main merge commit: `e76732ed4eddc4372a0a4a19d25733b04a5680a6`.
+- CI/release workflow and project test coverage were updated via PR #3 and PR #4. PR #4 merge commit: `7d2b8f4e8d90eb2f0b481ccd12e520a6e00b6deb`.
 - Engine: ARSCLib 1.4.0 replaces Apktool 3.0.3 because Apktool's nine-patch decoder depended on desktop-only javax.imageio/java.awt APIs absent on Android.
 - Current implementation rewrites the binary manifest/resource package mapping, updates the application label and selected package-prefixed manifest attributes, then signs locally with the existing Android Keystore key using apksig v1/v2/v3 and verifies the signature.
 - Removed the arbitrary APK file-size cap. The inspector retains a 100,000 ZIP-entry safety limit. Device storage and memory remain practical limits.
 - Simplified UI copy: signing happens automatically on-device; no manual signing identity fields are exposed.
-- Updated README, project specification, architecture, known issues, security notes, roadmap and handoff documentation.
+- Unit tests cover package ID suggestion and validation.
+- Release workflow includes a 15-minute scheduled fallback that checks for a missing version tag and publishes the APK only if no release exists.
 
-## CI and APK artifact
+## Launcher icon badge work — PR #5
 
-- GitHub Actions Android CI run 59: `47667974285`, completed successfully for commit `4d0a9d35101cb899e4cfc4612f4c06fa1e971dea`.
-- The build step `assembleDebug` succeeded and uploaded artifact `apk-repackager-debug` (artifact ID `15995013793`).
-- The artifact ZIP was downloaded and extracted in the working environment. The APK is `/mnt/data/apk-repackager-0.2.4/app-debug.apk` (13,198,858 bytes). `unzip -t` passed with no archive errors.
-- This is a debug-signed test build. CI compile and ZIP integrity are verified; real-device installation, APK processing, installability of outputs and app behavior are not yet tested.
-- No GitHub Release v0.2.4 has been verified yet. Push-triggered release creation did not start after integration-driven commits, so a workflow correction is in progress.
-
-## Release workflow correction
-
-- Branch: `release-on-merge`.
-- PR #3: https://github.com/satisfyingsandscape/APK-Repackager/pull/3.
-- Head commit: `ed98234a516824d7083d01bf79bafc2bde3cb3ad`.
-- It updates `.github/workflows/android-ci.yml` to publish a prerelease on a merged pull-request closed event, as well as direct pushes to main. It still builds and uploads the APK before publishing.
-- No CI run was returned for PR #3 at the time of this handoff. Do not merge until the workflow is validated if a run becomes available; otherwise carefully inspect the workflow and verify the merged-PR event creates a successful build and release.
+- Branch: `icon-badge`.
+- PR: https://github.com/satisfyingsandscape/APK-Repackager/pull/5.
+- Latest branch commit at this handoff: `049ebeaa566203f3e3902fa5fc6fa01b70cf82ad`.
+- LauncherIconBadger renders the original archive Drawable through Android PackageManager, overlays a small clone badge, adds a new `mipmap-nodpi` PNG resource with ARSCLib and updates the manifest icon/roundIcon references.
+- Original visible artwork/background are preserved. Adaptive foreground/background layers and vector editability are flattened into one PNG. If icon rendering/resource insertion fails, the original icon remains and the app reports a warning.
+- CI run 74: `47669628932`, completed successfully for commit `049ebeaa566203f3e3902fa5fc6fa01b70cf82ad`. Unit tests and `assembleDebug` both passed. The run uploaded artifact ID `15996192344` (`apk-repackager-debug`).
+- The artifact ZIP was downloaded and extracted in the working environment. The APK is `/mnt/data/apk-repackager-0.2.4-icon-badge/app-debug.apk` (about 13 MB); `unzip -t` passed. This is a debug-signed test build.
+- The PR branch has not been merged yet. The workflow checkout was corrected to use the event commit (`github.sha`) rather than the possibly stale `pull_request.merge_commit_sha` on synchronize events.
+- No physical Android device test has been performed. The PackageManager icon rendering and resource insertion still require real-device validation.
 
 ## Current limitations / next work
 
-1. Complete and verify the release workflow, then publish v0.2.4 with the actual APK asset.
+1. Finish PR #5 documentation/CI validation, merge it, and verify GitHub Release v0.2.4 contains the actual APK asset.
 2. User should install the experimental APK on their Android phone and test selecting/rebuilding a harmless test APK. Capture the full error chain if it fails.
-3. Add icon badge editing while preserving original icon art, background and adaptive icon layers.
-4. Add APKS/XAPK/APKM and split APK support, including coherent signing and installation/export.
-5. Analyze package-bound references; do not blindly rewrite arbitrary DEX/native/assets strings.
-6. Add signing-key backup/import and recovery.
-7. Add device-level fixtures/tests for ordinary resources, nine-patch resources, adaptive icons and obfuscated resource tables.
+3. Implement APKS/XAPK/APKM and split APK support, including coherent signing and installation/export.
+4. Analyze package-bound references; do not blindly rewrite arbitrary DEX/native/assets strings.
+5. Add signing-key backup/import and recovery.
+6. Add device-level fixtures/tests for ordinary resources, nine-patch resources, adaptive icons and obfuscated resource tables.
 
 ## Technical clarification
 
