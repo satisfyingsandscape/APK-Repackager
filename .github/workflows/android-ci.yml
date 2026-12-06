@@ -6,7 +6,7 @@ on:
     branches: [ main ]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: android-ci-${{ github.ref }}
   cancel-in-progress: true
@@ -31,3 +31,34 @@ jobs:
         with:
           name: apk-repackager-debug
           path: app/build/outputs/apk/debug/*.apk
+      - name: Read app version
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: version
+        shell: bash
+        run: |
+          VERSION="$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)"
+          test -n "$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Prepare release APK
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p release
+          cp app/build/outputs/apk/debug/*.apk "release/APK-Repackager-${VERSION}-debug.apk"
+      - name: Publish GitHub Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: APK Repackager v${{ steps.version.outputs.version }}
+          prerelease: true
+          generate_release_notes: true
+          body: |
+            Experimental Android build.
+
+            Download the APK asset below. This is a debug-signed build intended for testing, not a production Play Store release.
+
+            CI verifies that the Android project compiles. It does not replace installation and runtime testing on real devices.
+          files: release/*.apk
+          fail_on_unmatched_files: true
