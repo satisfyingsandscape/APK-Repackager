@@ -55,7 +55,7 @@ object LauncherIconBadger {
         }
         val resourceName = uniqueResourceName(packageBlock)
         val resourcePath = "res/mipmap-nodpi/$resourceName.png"
-        val entry = packageBlock.getOrCreate("", "mipmap", resourceName)
+        val entry = packageBlock.getOrCreate("-nodpi", "mipmap", resourceName)
         entry.setValueAsString(resourcePath)
         module.add(ByteInputSource(bytes, resourcePath))
 
