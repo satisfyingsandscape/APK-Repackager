@@ -1,13 +1,13 @@
 # Product specification
 
-## Current experimental MVP (0.2.1)
+## Current experimental MVP (0.2.4)
 
 - Native Android app in Kotlin/Jetpack Compose.
 - Storage Access Framework picker for one APK.
-- Local package metadata inspection, a 1 GB input limit and a 1.5 GB ZIP expansion limit.
+- Local package metadata inspection with no arbitrary file-size cap; device storage and memory remain practical constraints.
 - Editable display name and distinct package ID.
-- Apktool decode/edit/rebuild pipeline.
-- Manifest package ID and application label changes; selected package-prefixed authorities/permissions/task affinity are updated.
+- ARSCLib 1.4.0 binary manifest/resource-table rewrite pipeline.
+- Manifest package ID and application label changes; selected package-prefixed authorities, permissions and task-affinity attributes are updated.
 - Persistent RSA signing identity stored in Android Keystore.
 - APK signature generation (v1/v2/v3) and verification with apksig.
 - Re-read package ID before allowing export through SAF.
@@ -18,9 +18,10 @@
 
 - No split APK, APKS, XAPK or APKM support.
 - No general DEX/native library/assets package-name rewrite.
+- Automatic icon badge editing is not implemented in the current ARSCLib migration.
 - No guarantee that app login, licensing, integrity, OAuth or backend behavior survives.
 - Signing key export/import and recovery are not implemented.
-- No real-device compatibility matrix yet; CI compile success does not prove runtime success.
+- No real-device compatibility matrix yet; CI compile success does not prove runtime success. ARSCLib migration must be tested on-device.
 
 ## Full target
 
@@ -28,6 +29,7 @@
 - Analyze DEX/resources/native payloads for package-bound references.
 - Provide a conservative compatibility report before rebuilding.
 - Add explicit signing-key backup/import and multiple signing profiles.
+- Add an icon badge while preserving original icon artwork, background and adaptive icon layers.
 - Verify installability and test launch behavior across Android versions.
 - Preserve original APK and export a complete, verified result.
 - Add cleanup, cancellation, progress reporting and disk-space checks.
