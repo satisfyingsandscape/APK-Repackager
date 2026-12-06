@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
+import com.reandroid.apk.ApkModule
 import java.io.File
 import java.io.FileOutputStream
 import java.util.zip.ZipFile
@@ -102,10 +103,17 @@ object ApkInspector {
             val appInfo = info.applicationInfo ?: error("Android could not read this APK's application metadata.")
             appInfo.sourceDir = temp.absolutePath
             appInfo.publicSourceDir = temp.absolutePath
+            val manifest = requireNotNull(ApkModule.loadApkFile(temp).androidManifest) {
+                "Android's binary manifest parser could not read this APK."
+            }
+            require(manifest.packageName == info.packageName) {
+                "The APK package metadata does not match its binary manifest."
+            }
+            val splitName = manifest.split
             val label = runCatching {
                 context.packageManager.getApplicationLabel(appInfo).toString()
             }.getOrDefault(info.packageName)
-            ApkMetadata(name, info.packageName, label, info.versionName, temp.length(), temp, appInfo.splitName)
+            ApkMetadata(name, info.packageName, label, info.versionName, temp.length(), temp, splitName)
         } catch (error: Throwable) {
             temp.delete()
             throw error
