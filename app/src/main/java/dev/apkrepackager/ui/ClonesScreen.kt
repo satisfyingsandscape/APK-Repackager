@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -52,7 +51,6 @@ fun ClonesScreen(
     model: CloneViewModel,
     onNew: () -> Unit,
     onOpen: (String) -> Unit,
-    onIdentities: () -> Unit,
     onOpenBuild: () -> Unit,
 ) {
     val state by model.state.collectAsStateWithLifecycle()
@@ -68,9 +66,6 @@ fun ClonesScreen(
                 actions = {
                     IconButton(onClick = model::refresh) {
                         Icon(Icons.Default.Refresh, contentDescription = "Check for updates")
-                    }
-                    IconButton(onClick = onIdentities) {
-                        Icon(Icons.Default.Key, contentDescription = "Signing identities")
                     }
                 },
             )
