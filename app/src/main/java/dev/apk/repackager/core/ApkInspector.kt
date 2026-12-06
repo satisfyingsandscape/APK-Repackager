@@ -15,11 +15,41 @@ data class ApkMetadata(
     val label: String,
     val versionName: String?,
     val sizeBytes: Long,
-    val cachedFile: File
+    val cachedFile: File,
+    val splitName: String?
 )
 
 object ApkInspector {
     private const val MAX_ZIP_ENTRIES = 100_000
+
+
+    fun inspectMany(context: Context, uris: List<Uri>): Result<List<ApkMetadata>> = runCatching {
+        require(uris.isNotEmpty()) { "Select at least one APK." }
+        val inspected = mutableListOf<ApkMetadata>()
+        try {
+            uris.distinct().forEach { uri ->
+                inspected += inspect(context, uri).getOrThrow()
+            }
+            if (inspected.size > 1) {
+                val packageNames = inspected.map { it.packageName }.distinct()
+                require(packageNames.size == 1) {
+                    "All selected split APKs must belong to the same original app."
+                }
+                val baseCount = inspected.count { it.splitName.isNullOrBlank() }
+                require(baseCount == 1) {
+                    "A split APK set must contain exactly one base APK and its matching split APKs."
+                }
+                val splitNames = inspected.mapNotNull { it.splitName }
+                require(splitNames.size == splitNames.distinct().size) {
+                    "The selection contains duplicate split names."
+                }
+            }
+            inspected.toList()
+        } catch (error: Throwable) {
+            inspected.forEach { it.cachedFile.delete() }
+            throw error
+        }
+    }
 
     fun inspect(context: Context, uri: Uri): Result<ApkMetadata> = runCatching {
         val name = queryDisplayName(context, uri) ?: "selected.apk"
@@ -70,7 +100,7 @@ object ApkInspector {
             val label = runCatching {
                 context.packageManager.getApplicationLabel(appInfo).toString()
             }.getOrDefault(info.packageName)
-            ApkMetadata(name, info.packageName, label, info.versionName, temp.length(), temp)
+            ApkMetadata(name, info.packageName, label, info.versionName, temp.length(), temp, appInfo.splitName)
         } catch (error: Throwable) {
             temp.delete()
             throw error
