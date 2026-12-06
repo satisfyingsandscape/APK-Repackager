@@ -15,7 +15,7 @@ val downloadApktoolAndroid by tasks.registering {
         url.openStream().use { input -> target.outputStream().use { output -> input.copyTo(output) } }
         val digest = MessageDigest.getInstance("SHA-256")
             .digest(target.readBytes())
-            .joinToString("") { byte -> "%02x".format(byte) }
+            .joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
         check(digest == "2efdad9e46570c12db0228949f6ebb42ca25d546c0f2ffbdaa62ebf863e1d4be") {
             "The downloaded Apktool Android runtime did not match its published SHA-256 checksum."
         }
