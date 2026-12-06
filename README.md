@@ -2,13 +2,13 @@
 
 An offline-first Android app for creating separately installable variants of APKs you own or are authorized to modify.
 
-> **Development status: experimental 0.2.1.** The app now has an end-to-end decode → manifest edit → rebuild → sign → verify → export pipeline. It still needs real-device testing across APK families and Android versions. Do not treat this as a stable universal APK cloner yet.
+> **Development status: experimental 0.2.2.** The app now has an end-to-end decode → manifest edit → rebuild → sign → verify → export pipeline. It still needs real-device testing across APK families and Android versions. Do not treat this as a stable universal APK cloner yet.
 
 ## Current implementation
 - Pick one APK through Android's Storage Access Framework.
 - Inspect package name, label, version and file size locally.
 - Validate a new display name and application/package ID.
-- Decode and rebuild the APK with Apktool.
+- Decode and rebuild the APK with Apktool 3.0.3, using Android-specific temporary-directory configuration for its runtime.
 - Change the manifest package ID and launcher label; update selected package-prefixed manifest attributes such as provider authorities and custom permissions.
 - Sign with a persistent RSA key stored in Android Keystore.
 - Verify the resulting APK signature and confirm the rebuilt package ID before export.
