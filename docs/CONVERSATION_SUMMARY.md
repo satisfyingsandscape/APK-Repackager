@@ -9,11 +9,29 @@ Create an Android app that accepts an APK, asks for a new displayed name, and au
 3. Generate or suggest a different Android application ID.
 4. Change manifest/resource/package-bound references where safe.
 5. Sign the rebuilt APK with a new signing key.
-6. Offer the output to Android's package installer.
-7. No root, computer, command line or internet connection required.
-8. Keep processing on-device; never upload private APKs.
+6. Export the output and install it through Android's installer.
+7. No root, computer or command line required.
+8. Keep APK processing on-device; never upload private APKs.
 9. Eventually support APK, APKS, XAPK and split APK packages.
 10. Retain signing-key continuity for updates to repackaged variants.
+
+## Current implementation state (experimental 0.2.0)
+- Android Compose interface with local APK picker and metadata inspection.
+- One-APK import with file-size and ZIP expansion limits.
+- Apktool decode/rebuild pipeline wired into the app.
+- Manifest package ID and launcher label rewrite, plus selected package-prefixed attributes.
+- Persistent RSA signing key created in Android Keystore.
+- apksig v1/v2/v3 signing and output signature verification.
+- Output package ID is checked before SAF export.
+- Original APK remains unchanged.
+- The implementation still needs a successful CI build and real-device runtime tests. It is not a stable universal APK cloner.
+
+## Current limitations
+- No APKS/XAPK/APKM or split APK support.
+- No arbitrary package-name rewrite inside DEX, native libraries or assets.
+- Login/OAuth, integrity, licensing and backend behavior may still depend on the original package or signature.
+- Signing key backup/import is not implemented. Uninstalling the app or losing the device can prevent updates to previously generated variants.
+- A green compilation build alone does not prove a generated APK will install or launch.
 
 ## Technical clarification
 A new signature alone does not permit parallel installation. A distinct package/application ID is required. A changed signing certificate also prevents updating the original app under its original identity. Even with a new ID, hard-coded package references and server-side checks can break functionality.
