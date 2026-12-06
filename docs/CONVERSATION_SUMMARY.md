@@ -15,7 +15,7 @@ Create an Android app that accepts an APK, asks for a new displayed name, and au
 9. Eventually support APK, APKS, XAPK and split APK packages.
 10. Retain signing-key continuity for updates to repackaged variants.
 
-## Current implementation state (experimental 0.2.2)
+## Current implementation state (experimental 0.2.3)
 - Android Compose interface with local APK picker and metadata inspection.
 - One-APK import with a 1 GB file-size limit and a 1.5 GB ZIP expansion limit. APK contents stay on-device and are never uploaded; the input cap is a local safety bound.
 - Apktool decode/rebuild pipeline wired into the app.
@@ -25,7 +25,9 @@ Create an Android app that accepts an APK, asks for a new displayed name, and au
 - Output package ID is checked before SAF export.
 - Original APK remains unchanged.
 - 0.2.1 passed CI compilation and was published as a GitHub pre-release with an installable APK. Real-device runtime tests are still pending. It is not a stable universal APK cloner.
-- 0.2.2 explicitly configures Apktool's `Config.tempDirectory` to the app cache directory, rather than relying only on the JVM `java.io.tmpdir` property. It also reports nested exception causes to make future failures diagnosable. This is a targeted runtime-path fix; the user's `brut.androlib.res.Framework` error still needs retesting on their device.
+- 0.2.3 initializes the desktop JVM properties that Apktool 3.0.3's OSDetection static initializer assumes are present: os.name, sun.arch.data.model, user.home and java.io.tmpdir. This resolved the earlier null-property startup error sufficiently for execution to proceed further, but does not make the desktop-oriented Apktool library Android-compatible.
+- Real-device testing of 0.2.3 exposed NoClassDefFoundError for javax.imageio.ImageIO. Upstream Apktool 3.0.3 ResNinePatchStreamDecoder also depends on java.awt.image BufferedImage/Raster/WritableRaster, which Android lacks. The next task is to port/replace nine-patch decoding with Android graphics APIs while preserving nine-patch metadata, or migrate to a maintained Android-compatible Apktool fork. See AGENTS.md and KNOWN_ISSUES.md for exact source findings.
+- 0.2.3 CI build succeeded and the pre-release contains APK-Repackager-0.2.3-debug.apk, but the user's real-device runtime test failed. It is not a working/stable release.
 
 ## Current limitations
 - No APKS/XAPK/APKM or split APK support.
