@@ -25,7 +25,7 @@ An offline-first Android app for creating separately installable variants of APK
 - A successful rebuild and signature verification do not prove that the app will launch or that its login/network features will work.
 
 ## Build
-Open the project in Android Studio with JDK 17 and Android SDK 35. The first build downloads the Android-compatible aapt2 binary and Maven dependencies. No root access is required. The app itself does not request network permission.
+Open the project in Android Studio with JDK 17 and Android SDK 35. The first build downloads the Android-compatible aapt2 binary, verifies its published SHA-256 checksum, and resolves Maven dependencies. No root access is required. The app itself does not request network permission.
 
 GitHub Actions builds a debug APK on pushes and pull requests. A green CI build checks compilation only; it is not a substitute for installing and testing repackaged apps on real devices.
 
