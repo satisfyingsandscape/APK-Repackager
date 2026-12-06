@@ -11,6 +11,10 @@ import dev.apkrepackager.clone.RemoteDexWorker
 import dev.apkrepackager.core.AppSettings
 import dev.apkrepackager.core.Bc
 import dev.apkrepackager.core.MasterKey
+import dev.apkrepackager.core.NewIdentityRequest
+import dev.apkrepackager.core.DistinguishedName
+import dev.apkrepackager.core.KeyAlgorithm
+import dev.apkrepackager.core.DEFAULT_VALIDITY_YEARS
 import dev.apkrepackager.core.SystemAuthenticator
 import dev.apkrepackager.core.Vault
 import kotlinx.coroutines.CoroutineScope
@@ -80,6 +84,24 @@ class AppClonerApplication : Application() {
         runCatching { container.vault.repair() }
         // Nothing in the work directory outlives the run that created it.
         runCatching { container.workRoot.deleteRecursively() }
+        // Create the one local signing key automatically. The user never has to configure
+        // certificate fields or choose a signing identity before cloning an app.
+        container.jobScope.launch {
+            if (container.vault.list().isEmpty()) {
+                runCatching {
+                    container.vault.ensureMasterKey()
+                    container.vault.create(
+                        NewIdentityRequest(
+                            label = "Default",
+                            alias = "apk-repackager",
+                            dn = DistinguishedName(commonName = "APK Repackager"),
+                            validityYears = DEFAULT_VALIDITY_YEARS,
+                            algorithm = KeyAlgorithm.DEFAULT,
+                        )
+                    )
+                }
+            }
+        }
     }
 }
 
