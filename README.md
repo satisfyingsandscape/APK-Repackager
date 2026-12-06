@@ -2,7 +2,7 @@
 
 An offline-first Android app for creating separately installable variants of APKs you own or are authorized to modify.
 
-> **Development status: experimental 0.2.4.** The current implementation is being migrated from Apktool to ARSCLib because Apktool's desktop-oriented AWT/ImageIO dependencies are not compatible with Android's runtime. The ARSCLib pipeline has not yet been validated on a physical Android device. Do not treat this as a stable universal APK cloner.
+> **Development status: experimental 0.2.4.** The current implementation uses ARSCLib instead of Apktool because Apktool's desktop-oriented AWT/ImageIO dependencies are not compatible with Android's runtime. The ARSCLib pipeline compiles in GitHub Actions, but has not yet been validated on a physical Android device. Do not treat this as a stable universal APK cloner.
 
 ## Current implementation
 
@@ -27,11 +27,11 @@ An offline-first Android app for creating separately installable variants of APK
 - The signing key currently lives in Android Keystore. It survives ordinary app updates, but uninstalling APK Repackager or losing the device may make future updates to already-created variants impossible. Key export/import is not implemented yet.
 - A successful rebuild and signature verification do not prove that the app will launch or that its login/network features will work.
 
-## Build
+## Build and test
 
 Open the project in Android Studio with JDK 17 and Android SDK 35. The first build resolves Maven dependencies. No root access is required. The app itself does not request network permission.
 
-GitHub Actions is configured to build a debug APK on pushes and pull requests. A green CI build checks compilation only; it is not a substitute for installing and testing repackaged apps on real devices. The attached APK, when a release workflow is run successfully, is debug-signed and intended for testing, not a production Play Store release.
+GitHub Actions run 59 successfully compiled the Android debug APK for this migration. Every push to `main` triggers another build and creates a versioned GitHub pre-release with the actual debug APK asset. CI compilation is not a substitute for installing the app and testing APK reconstruction on a real Android device. Releases are experimental, debug-signed test builds, not production Play Store releases.
 
 ## Dependency and license
 
