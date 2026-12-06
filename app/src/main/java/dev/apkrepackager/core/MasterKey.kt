@@ -84,7 +84,7 @@ class MasterKey(private val authenticator: SystemAuthenticator) : MasterKeyStore
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
             .setKeySize(256)
             .setRandomizedEncryptionRequired(true)
-            .setUserAuthenticationRequired(true)
+            .setUserAuthenticationRequired(false)
             .setUserAuthenticationParameters(policy.timeoutSeconds.coerceAtLeast(0), authType)
             .setUnlockedDeviceRequired(true)
             // Re-enrolling a fingerprint must not destroy the vault while the device credential is
