@@ -15,7 +15,7 @@ Create an Android app that accepts an APK, asks for a new displayed name, and au
 9. Eventually support APK, APKS, XAPK and split APK packages.
 10. Retain signing-key continuity for updates to repackaged variants.
 
-## Current development state — experimental 0.2.4
+## Current development state — experimental 0.2.5
 
 - Repository: satisfyingsandscape/APK-Repackager.
 - ARSCLib migration was merged to main via PR #2. Main merge commit: e76732ed4eddc4372a0a4a19d25733b04a5680a6.
@@ -33,7 +33,7 @@ Create an Android app that accepts an APK, asks for a new displayed name, and au
 
 - Branch: split-apk-set.
 - PR: https://github.com/satisfyingsandscape/APK-Repackager/pull/6.
-- Latest branch commit at this handoff: bf1fefc530cc61d36761023016c7b953e99c5061.
+- Latest branch commit at this handoff: c1b9071b05714621b8c0fa0d589e154e1c6d26ce (version bump and changelog commits follow).
 - Multi-select UI accepts one base APK plus all matching raw split APKs.
 - Inspector reads split names from the binary manifest using ARSCLib, then validates exactly one base APK, matching package IDs and unique split names.
 - Rebuilds every selected module with the same new package ID and same local signing identity. Updates app label and icon badge only on the base module.
@@ -46,11 +46,11 @@ Create an Android app that accepts an APK, asks for a new displayed name, and au
 
 - CI run 74: 47669628932 passed after icon badge changes; artifact ID 15996192344 was downloaded and the APK archive integrity check passed.
 - CI run 81: 47670380419 passed for split-set logic.
-- No GitHub Release URL or APK release asset has been verified at this handoff. The scheduled release fallback is enabled; verify that v0.2.4 is actually published before reporting a release as available.
+- GitHub Release v0.2.4 exists with APK asset, but it predates split-set support. Version 0.2.5 is being prepared so merging PR #6 can publish a new APK release.
 
 ## Current limitations / next work
 
-1. Finish PR #6 documentation/CI validation, merge it and verify GitHub Release v0.2.4 contains the actual APK asset.
+1. Finish PR #6 CI validation, merge it and verify GitHub Release v0.2.5 contains the actual APK asset.
 2. Test the APK on a physical Android device: single APK rebuild, standard PNG icon, adaptive icon, vector icon and a genuine base+split APK set.
 3. Consider direct in-app split installation through Android PackageInstaller sessions or a standards-compliant bundletool APKS archive.
 4. Add APKS/XAPK/APKM archive-container support where feasible.
