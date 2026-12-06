@@ -18,44 +18,44 @@ Create an Android app that accepts an APK, asks for a new displayed name, and au
 ## Current development state — experimental 0.2.5
 
 - Repository: satisfyingsandscape/APK-Repackager.
-- ARSCLib migration was merged to main via PR #2. Main merge commit: e76732ed4eddc4372a0a4a19d25733b04a5680a6.
+- Main branch latest functional release commit: ffe528cf5c0b36f802922c64db7371bc6d4491d1 (PR #6 squash merge).
+- Follow-up CI reliability commit: 9f7aafd972acbe7d9e71fd4ec40106b091fb50ce.
+- ARSCLib migration was merged via PR #2. Main merge commit: e76732ed4eddc4372a0a4a19d25733b04a5680a6.
 - CI/release workflow and project test coverage were updated via PR #3 and PR #4. PR #4 merge commit: 7d2b8f4e8d90eb2f0b481ccd12e520a6e00b6deb.
 - Launcher icon badge support was merged via PR #5. Main merge commit: 0165472a74d8f037e3e4ec3505b8752412b637ca.
+- Split APK set import/rebuild support was merged via PR #6: https://github.com/satisfyingsandscape/APK-Repackager/pull/6.
 - Engine: ARSCLib 1.4.0 replaces Apktool 3.0.3 because Apktool's nine-patch decoder depended on desktop-only javax.imageio/java.awt APIs absent on Android.
 - Current implementation rewrites the binary manifest/resource package mapping, updates the application label and selected package-prefixed manifest attributes, then signs locally with the existing Android Keystore key using apksig v1/v2/v3 and verifies the signature.
 - Removed the arbitrary APK file-size cap. The inspector retains a 100,000 ZIP-entry safety limit. Device storage and memory remain practical limits.
 - Simplified UI copy: signing happens automatically on-device; no manual signing identity fields are exposed.
 - LauncherIconBadger renders the source APK's Drawable through Android PackageManager, overlays a clone badge, adds a mipmap-nodpi PNG resource and updates manifest icon/roundIcon references. Original visible artwork/background are retained, but adaptive layers are flattened.
 - Unit tests cover package ID suggestion and validation.
-- Release workflow includes a 15-minute scheduled fallback that checks for a missing version tag and publishes the APK only if no release exists.
+- Split-set UI accepts one base APK plus all matching raw split APKs. Inspector validates exactly one base APK, matching package IDs and unique split names.
+- Rebuilds every selected module with the same new package ID and same local signing identity. Updates app label and icon badge only on the base module. Signs and verifies every output APK.
+- Split-set output is a ZIP containing base.apk, split APKs and an install note. This is not a bundletool APKS archive; users must extract all APKs and install them together with a split-APK installer.
+- Split archive filenames include an index to avoid collisions when distinct split names sanitize to the same filename.
+- No arbitrary APK file-size cap; device storage/memory remain practical constraints.
+- Added Google's Maven Central mirror before Maven Central in Gradle dependency resolution to reduce transient HTTP 429 failures; Maven Central remains as fallback.
 
-## Split APK set work — PR #6
+## CI and release status
 
-- Branch: split-apk-set.
-- PR: https://github.com/satisfyingsandscape/APK-Repackager/pull/6.
-- Latest branch commit at this handoff: c1b9071b05714621b8c0fa0d589e154e1c6d26ce (version bump and changelog commits follow).
-- Multi-select UI accepts one base APK plus all matching raw split APKs.
-- Inspector reads split names from the binary manifest using ARSCLib, then validates exactly one base APK, matching package IDs and unique split names.
-- Rebuilds every selected module with the same new package ID and same local signing identity. Updates app label and icon badge only on the base module.
-- Signs and verifies each output APK, then exports a ZIP containing base.apk, split APKs and an install note.
-- CI run 81: 47670380419, completed successfully for commit 2d4065e02d8b82bad4ae36569cf81e32448e17bb. Unit tests and assembleDebug passed. This run was before documentation-only follow-up commits; the latest code logic is unchanged.
-- Limitations: this is a ZIP of raw APKs, not a bundletool APKS archive with toc.pb. User must extract all APKs and install them together with a split-APK installer. APKS/XAPK/APKM archive parsing and direct in-app installation are not implemented.
-- No physical Android device test has been performed.
-
-## CI artifacts and releases
-
-- CI run 74: 47669628932 passed after icon badge changes; artifact ID 15996192344 was downloaded and the APK archive integrity check passed.
-- CI run 81: 47670380419 passed for split-set logic.
-- GitHub Release v0.2.4 exists with APK asset, but it predates split-set support. Version 0.2.5 is being prepared so merging PR #6 can publish a new APK release.
+- PR CI run 93: 47671966656 passed unit tests and assembleDebug for the final 0.2.5 branch commit.
+- The post-merge CI run initially failed because Maven Central returned HTTP 429 while resolving junit:junit:4.13.2; this was a remote rate-limit failure, not a Kotlin compilation error.
+- After adding the Google Cloud Storage Maven Central mirror, push CI run 96: 47672290165 passed unit tests and assembleDebug, uploaded the APK, and successfully published the release.
+- GitHub Release v0.2.5: https://github.com/satisfyingsandscape/APK-Repackager/releases/tag/v0.2.5
+- Direct APK asset: https://github.com/satisfyingsandscape/APK-Repackager/releases/download/v0.2.5/APK-Repackager-0.2.5-debug.apk
+- Asset size: 13,215,242 bytes. SHA-256: 1a8ade974b706a70fa49ef34b36d360e51d2c3120abab0ac3abd7f7f80f528a8.
+- This is a debug-signed experimental APK. CI compilation/signature of the app package is verified; the app's APK-repackaging behavior has not been tested on a physical Android device.
 
 ## Current limitations / next work
 
-1. Finish PR #6 CI validation, merge it and verify GitHub Release v0.2.5 contains the actual APK asset.
-2. Test the APK on a physical Android device: single APK rebuild, standard PNG icon, adaptive icon, vector icon and a genuine base+split APK set.
-3. Consider direct in-app split installation through Android PackageInstaller sessions or a standards-compliant bundletool APKS archive.
-4. Add APKS/XAPK/APKM archive-container support where feasible.
-5. Analyze package-bound references; do not blindly rewrite arbitrary DEX/native/assets strings.
-6. Add signing-key backup/import and recovery.
+1. Install APK Repackager 0.2.5 on a physical Android device and test a harmless single APK, plus a real base+split APK set.
+2. Implement direct split installation through Android PackageInstaller sessions, while keeping system user confirmation and permission requirements.
+3. Consider APKS/XAPK/APKM archive support. For APKS, correctly select device-compatible splits from toc.pb; do not blindly merge every APK in the archive.
+4. Analyze package-bound references; do not blindly rewrite arbitrary DEX/native/assets strings.
+5. Add signing-key backup/import and recovery.
+6. Add device-level fixtures/tests for ordinary resources, nine-patch resources, adaptive icons and obfuscated resource tables.
+7. Consider updating GitHub Actions actions/setup-java to v5 and other Node 20 actions to currently supported versions.
 
 ## Technical clarification
 
