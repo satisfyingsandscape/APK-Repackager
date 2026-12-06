@@ -1,12 +1,13 @@
 # Known issues
 
-## Experimental 0.2.4 — ARSCLib migration not yet device-validated
+## Experimental 0.2.4 — ARSCLib and icon badge not device-validated
 
-- The previous Apktool 3.0.3 implementation failed on Android because its nine-patch decoder depended on desktop-only javax.imageio and java.awt.image APIs. That runtime path has been replaced by ARSCLib 1.4.0 in the current development branch.
-- The ARSCLib implementation has not yet been confirmed to build successfully in CI or to process representative APKs on a physical Android device. Do not describe the migration as working until those checks pass.
+- The previous Apktool 3.0.3 implementation failed on Android because its nine-patch decoder depended on desktop-only javax.imageio and java.awt.image APIs. That runtime path has been replaced by ARSCLib 1.4.0.
+- GitHub Actions compiles the ARSCLib and launcher badge code and runs package-ID unit tests, but no real-device APK transformation has yet been confirmed.
 - A successful ARSCLib write and apksig verification do not prove the output installs or runs.
 - The current transformer updates the binary manifest/resource package mapping and selected manifest attributes. It does not rewrite package strings in DEX, native libraries, assets or server-side configuration.
-- Adaptive icon and icon-badge preservation is not implemented yet.
+- LauncherIconBadger renders the source Drawable through PackageManager and flattens it to a new PNG. This keeps the original visual art/background but not separate adaptive icon layers. Test actual rendering on Android 8+.
+- If the original icon resource cannot be resolved, the app keeps the original icon and reports a warning. Some unusual icon configurations may therefore not receive a badge.
 
 ## Current functional limitations
 

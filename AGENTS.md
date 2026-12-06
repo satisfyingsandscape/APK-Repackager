@@ -25,7 +25,7 @@ Read this file at the start of every new conversation or coding session. The rep
 
 If CI, artifact download or release publication fails, say so plainly and continue working on the blocker. Never invent a release URL.
 
-The Android CI workflow builds on pushes and pull requests. It publishes a prerelease on direct pushes to main or on the `pull_request: closed` event when the PR was merged. The latter is important because pushes made through GitHub integrations may not trigger a push workflow. Release publication is conditional on a successful build.
+The Android CI workflow builds on pushes and pull requests. It publishes a prerelease on direct pushes to main or on a merged pull-request closed event. A scheduled fallback runs every 15 minutes, checks whether the current version already has a GitHub Release, and builds/publishes the APK only if that tag is still missing. This fallback handles integration-driven commits that do not start push/PR-close workflows. Release publication is conditional on successful unit tests and APK compilation.
 
 ## Product and technical context
 
@@ -43,8 +43,8 @@ The Android CI workflow builds on pushes and pull requests. It publishes a prere
 - APK binary manifest/resource-table engine: ARSCLib 1.4.0 (Apache-2.0), not Apktool.
 - Signing: persistent RSA key in Android Keystore; apksig v1/v2/v3 signing and verification.
 - Current transformation updates package/resource mapping, app label and selected package-prefixed manifest attributes.
+- LauncherIconBadger renders the source APK's Drawable through Android PackageManager, adds a clone badge, writes a new mipmap-nodpi PNG resource and updates manifest icon references. This preserves the visible artwork/background but flattens adaptive icon layers and vectors. Unsupported icon resolution should leave the original icon unchanged and show a warning.
 - Current build handles one APK only. APKS/XAPK/APKM and split sets are not implemented.
-- Adaptive icon badge editing is not implemented yet.
 - DEX/native-library/assets package strings are not generally rewritten.
 - There is intentionally no arbitrary APK file-size cap at the user's request. Do not reintroduce a hard size limit without explicit discussion. Keep safe ZIP structure validation (currently a 100,000-entry limit), fail safely and preserve the original.
 - Device storage and memory remain practical constraints.
