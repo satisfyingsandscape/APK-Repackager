@@ -23,7 +23,7 @@ val extractApktoolNatives by tasks.registering(Copy::class) {
     dependsOn(downloadApktoolAndroid)
     from({ zipTree(apktoolAar.get().asFile) }) {
         include("jni/**")
-        eachFile { relativePath = relativePath.stripFirstSegments(1) }
+        eachFile { path = path.removePrefix("jni/") }
         includeEmptyDirs = false
     }
     into(layout.buildDirectory.dir("generated/apktool/jniLibs"))
